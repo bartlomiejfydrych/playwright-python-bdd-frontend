@@ -1,6 +1,7 @@
 import re
 
 from playwright.sync_api import Page, expect
+from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 
 from src.pages.account.account_base_page import AccountBasePage
 
@@ -40,6 +41,7 @@ class AccountSuccessPage(AccountBasePage):
         self.breadcrumb_success_link = page.locator("section.breadcrumbs ul.breadcrumb a[href*='account/success']")
 
         # Content panel
+        self.content_panel = page.locator("#maincontainer .contentpanel")
         self.heading_icon = page.locator("h1.heading1 .maintext i.fa-thumbs-up")
         self.message_paragraphs = page.locator(".contentpanel section p:not(:empty)")
         self.contact_us_link = page.locator(".contentpanel section p a[href*='content/contact']")
@@ -87,6 +89,17 @@ class AccountSuccessPage(AccountBasePage):
     def expect_confirmation_message(self) -> None:
         expect(self.message_paragraphs.first).to_contain_text(self.CONGRATULATIONS_TEXT)
         expect(self.message_paragraphs.nth(3)).to_contain_text(self.CONFIRMATION_SENT_TEXT)
+
+    # -----------------
+    # Visual assertions
+    # -----------------
+
+    def expect_page_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        # Only the content panel: the header shows the customer's name and the account is new on every run
+        self.expect_loaded()
+        expect(self.continue_button).to_be_visible()
+        self.move_mouse_away()
+        assert_snapshot(self.content_panel, name=self.snapshot_file_name(name))
 
     # endregion
     # ==========================================================================================================

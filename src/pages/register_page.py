@@ -1,6 +1,7 @@
 from uuid import uuid4
 
 from playwright.sync_api import Locator, Page, expect
+from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 
 from src.pages.base_page import BasePage
 
@@ -351,6 +352,22 @@ class RegisterPage(BasePage):
 
     def expect_privacy_policy_visible(self) -> None:
         expect(self.privacy_policy_modal).to_be_visible()
+
+    # -----------------
+    # Visual assertions
+    # -----------------
+
+    def expect_form_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        self.expect_loaded()
+        # The region list is reloaded by AJAX right after the page load - wait for it, so the form is in its final state
+        self.page.wait_for_load_state("networkidle")
+        self.move_mouse_away()
+        assert_snapshot(self.form, name=self.snapshot_file_name(name))
+
+    def expect_error_alert_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        expect(self.error_alert.first).to_be_visible()
+        self.move_mouse_away()
+        assert_snapshot(self.error_alert.first, name=self.snapshot_file_name(name))
 
     # endregion
     # ==========================================================================================================
