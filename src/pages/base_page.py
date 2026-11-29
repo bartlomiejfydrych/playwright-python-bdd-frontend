@@ -304,6 +304,17 @@ class BasePage:
         # The mouse stays where the last click was. If it hovers over a button, the screenshot would show the hover colour
         self.page.mouse.move(0, 0)
 
+    def wait_for_images_loaded(self, container: Locator) -> None:
+        # A screenshot taken before the images are loaded would never match the baseline
+        expect(container.locator("img").first).to_be_visible()
+        self.page.wait_for_function(
+            """(root) => {
+                const images = [...root.querySelectorAll('img')];
+                return images.length > 0 && images.every(img => img.complete && img.naturalWidth > 0);
+            }""",
+            arg=container.element_handle(),
+        )
+
     @staticmethod
     def snapshot_file_name(name: str) -> str:
         # Same pattern as the plugin default (name[platform].png): baselines differ per system (fonts, antialiasing)

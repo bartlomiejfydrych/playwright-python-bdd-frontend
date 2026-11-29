@@ -1,6 +1,7 @@
 import re
 
 from playwright.sync_api import Locator, Page, expect
+from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 
 from src.pages.base_page import BasePage
 
@@ -52,6 +53,7 @@ class CartPage(BasePage):
 
         # Product list (cart form exists only when the cart is not empty)
         self.cart_form = page.locator("#cart")
+        self.product_list = page.locator("#cart .product-list")
         self.cart_rows = page.locator("#cart .product-list table tr:has(input[name^='quantity'])")
         self.product_name_links = self.cart_rows.locator("td:nth-child(2) > a")
         self.product_images = self.cart_rows.locator("td:nth-child(1) img")
@@ -305,6 +307,29 @@ class CartPage(BasePage):
 
     def expect_coupon_applied(self) -> None:
         expect(self.remove_coupon_button).to_be_visible()
+
+    # -----------------
+    # Visual assertions
+    # -----------------
+
+    def expect_empty_cart_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        self.expect_empty_cart()
+        self.move_mouse_away()
+        assert_snapshot(self.content_panel, name=self.snapshot_file_name(name))
+
+    def expect_product_list_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        # Only the product table (images, quantities, prices): coupon and shipping estimate are not the subject here
+        self.expect_loaded()
+        expect(self.cart_rows.first).to_be_visible()
+        self.wait_for_images_loaded(self.product_list)
+        self.move_mouse_away()
+        assert_snapshot(self.product_list, name=self.snapshot_file_name(name))
+
+    def expect_totals_match_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        # The totals table is reloaded by AJAX right after the page loads, so wait until the Total row is there
+        expect(self.total_value(self.TOTAL_LABEL)).to_be_visible()
+        self.move_mouse_away()
+        assert_snapshot(self.totals_table, name=self.snapshot_file_name(name))
 
     # endregion
     # ==========================================================================================================

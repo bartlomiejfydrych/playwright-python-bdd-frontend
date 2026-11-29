@@ -1,6 +1,7 @@
 import re
 
 from playwright.sync_api import Locator, Page, expect
+from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 
 from src.configuration import config
 from src.pages.base_page import BasePage
@@ -27,6 +28,10 @@ class CheckoutConfirmationPage(BasePage):
     SHIPPING_LABEL = "Flat Shipping Rate:"
     TOTAL_LABEL = "Total:"
 
+    # Visual tests: the contact and address cells (personal data from .env) are covered with a mask,
+    # so the real data does not end up in the baseline images. Selectors are relative to the table
+    CONTACT_MASK_SELECTORS = ("td:nth-child(1)", "td:nth-child(2)")
+
     # Confirming the order calls the payment extension via AJAX, so it can take longer than the default 5 s
     CONFIRM_READY_TIMEOUT = 15_000
 
@@ -45,6 +50,12 @@ class CheckoutConfirmationPage(BasePage):
         # ---
 
         self.heading = page.locator("h1.heading1 .maintext")
+
+        # Whole tables (used for screenshots)
+        self.shipping_table = page.locator("table.confirm_shippment_options")
+        self.payment_table = page.locator("table.confirm_payment_options")
+        self.products_table = page.locator("table.confirm_products")
+        self.totals_box = page.locator(".confirm_total")
 
         # Shipping: td 0 = name + phone, td 1 = address, td 2 = shipping method
         self.shipping_row = page.locator("table.confirm_shippment_options tbody tr")
@@ -203,6 +214,44 @@ class CheckoutConfirmationPage(BasePage):
         }
         for label, amount in expected.items():
             expect(self.summary_total_value(label)).to_have_text(amount)
+
+    # -----------------
+    # Visual assertions
+    # -----------------
+
+    def expect_shipping_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        expect(self.shipping_table).to_be_visible()
+        self.move_mouse_away()
+        assert_snapshot(
+            self.shipping_table,
+            name=self.snapshot_file_name(name),
+            mask_elements=list(self.CONTACT_MASK_SELECTORS),
+        )
+
+    def expect_payment_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        expect(self.payment_table).to_be_visible()
+        self.move_mouse_away()
+        assert_snapshot(
+            self.payment_table,
+            name=self.snapshot_file_name(name),
+            mask_elements=list(self.CONTACT_MASK_SELECTORS),
+        )
+
+    def expect_products_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        expect(self.product_rows.first).to_be_visible()
+        self.wait_for_images_loaded(self.products_table)
+        self.move_mouse_away()
+        assert_snapshot(self.products_table, name=self.snapshot_file_name(name))
+
+    def expect_totals_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        expect(self.total_value(self.TOTAL_LABEL)).to_be_visible()
+        self.move_mouse_away()
+        assert_snapshot(self.totals_box, name=self.snapshot_file_name(name))
+
+    def expect_order_summary_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        expect(self.order_summary_product_rows.first).to_be_visible()
+        self.move_mouse_away()
+        assert_snapshot(self.order_summary, name=self.snapshot_file_name(name))
 
     # endregion
     # ==========================================================================================================
