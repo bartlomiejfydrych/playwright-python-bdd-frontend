@@ -44,6 +44,10 @@ class BasePage:
         "Books > Audio CD": "65_66", "Books > Paperback": "65_67",
     }
 
+    # Visual tests: elements covered with a mask on screenshots (selectors relative to the screenshotted element)
+    WELCOME_NAME_MASK_SELECTOR = "#customer_menu_top a.menu_account .menu_text"  # first name from .env
+    TESTIMONIALS_MASK_SELECTOR = "#testimonialsidebar"  # rotating carousel
+
     # endregion
     # ==========================================================================================================
 
@@ -57,6 +61,9 @@ class BasePage:
         # ---
         # TOP
         # ---
+
+        # Whole header (logo, customer menu, top menu, search, currency, mini-basket)
+        self.header = page.locator("header")
 
         # Header (#customer_menu_top changes with session state: logged out ➤ login_or_register_link, logged in ➤ welcome_link)
         self.logo = page.locator("a.logo")
@@ -83,10 +90,12 @@ class BasePage:
         self.search_category_options = page.locator(
             "#search-category a[id^='category_']:not(#category_selected)"
         )
+        self.search_category_list = self.search_category_options.first.locator("xpath=ancestor::ul[1]")
 
         # Currency
         self.currency_toggle = page.locator("ul.language a.dropdown-toggle")
         self.currency_options = page.locator("ul.currency a")
+        self.currency_list = page.locator("ul.currency")
 
         # Mini-basket
         self.cart_toggle = page.locator("ul.topcart a.dropdown-toggle")
@@ -94,6 +103,7 @@ class BasePage:
         self.cart_total = page.locator("ul.topcart span.cart_total")
         self.mini_cart_view_cart_button = page.locator("ul.topcart a[title='View Cart']")
         self.mini_cart_checkout_button = page.locator("ul.topcart a[title='Checkout']")
+        self.mini_cart_dropdown = page.locator("ul.topcart .dropdown-menu")
         self.mini_cart_empty_info = page.locator("#top_cart_product_list .empty_cart")
 
         # ---
@@ -170,6 +180,10 @@ class BasePage:
     def subcategory_link(self, name: str) -> Locator:
         path = self.SUBCATEGORIES[name]
         return self.page.locator(f"#categorymenu .subcategories a[href$='path={path}']")
+
+    def subcategories_panel(self, name: str) -> Locator:
+        # The panel with subcategories is a sibling of the category link, inside the same <li>
+        return self.category_link(name).locator("xpath=..").locator(".subcategories")
 
     def search_category_option(self, name: str) -> Locator:
         return self.page.locator(
@@ -254,6 +268,12 @@ class BasePage:
         self.currency_toggle.hover()
         self.currency_option(code).click()
 
+    def focus_search_box(self) -> None:
+        self.search_input.click()  # the category list opens on focus
+
+    def open_currency_menu(self) -> None:
+        self.currency_toggle.hover()
+
     def open_mini_cart(self) -> None:
         self.cart_toggle.hover()
 
@@ -271,6 +291,9 @@ class BasePage:
 
     def click_home(self) -> None:
         self.home_link.click()
+
+    def hover_category(self, name: str) -> None:
+        self.category_link(name).hover()  # subcategories expand on hover
 
     def open_category(self, name: str) -> None:
         self.category_link(name).click()
@@ -400,6 +423,64 @@ class BasePage:
         # The dropdown is open only while the mouse is over ACCOUNT, so here (unlike elsewhere) we do NOT move the mouse
         expect(self.account_dropdown).to_be_visible()
         assert_snapshot(self.account_dropdown, name=self.snapshot_file_name(name))
+
+    def expect_header_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str,
+                                       mask_welcome_name: bool = False) -> None:
+        # The welcome message (logged in) contains the first name from .env, so it can be covered with a mask
+        expect(self.logo).to_be_visible()
+        self.wait_for_layout_stable(self.header)
+        self.move_mouse_away()
+        assert_snapshot(
+            self.header,
+            name=self.snapshot_file_name(name),
+            mask_elements=[self.WELCOME_NAME_MASK_SELECTOR] if mask_welcome_name else [],
+        )
+
+    def expect_search_categories_match_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        # The list opens on focus of the search box and closes when it is lost, so we do NOT move the mouse
+        expect(self.search_category_options.first).to_be_visible()
+        assert_snapshot(self.search_category_list, name=self.snapshot_file_name(name))
+
+    def expect_currency_dropdown_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        # Open only while the mouse is over the currency toggle
+        expect(self.currency_list).to_be_visible()
+        assert_snapshot(self.currency_list, name=self.snapshot_file_name(name))
+
+    def expect_mini_cart_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        # Open only while the mouse is over the mini-basket; images of added products load a moment later
+        expect(self.mini_cart_dropdown).to_be_visible()
+        if self.mini_cart_dropdown.locator("img").count():
+            self.wait_for_images_loaded(self.mini_cart_dropdown)
+        assert_snapshot(self.mini_cart_dropdown, name=self.snapshot_file_name(name))
+
+    def expect_category_menu_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        expect(self.category_menu).to_be_visible()
+        self.wait_for_layout_stable(self.category_menu)
+        self.move_mouse_away()
+        assert_snapshot(self.category_menu, name=self.snapshot_file_name(name))
+
+    def expect_subcategories_match_snapshot(self, assert_snapshot: AssertSnapshot, category: str, name: str) -> None:
+        # Open only while the mouse is over the category
+        expect(self.subcategories_panel(category)).to_be_visible()
+        assert_snapshot(self.subcategories_panel(category), name=self.snapshot_file_name(name))
+
+    def expect_footer_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        # Testimonials are a rotating carousel, so they are covered with a mask
+        self.scroll_to_footer()
+        expect(self.newsletter_section).to_be_visible()
+        self.wait_for_layout_stable(self.footer)
+        self.move_mouse_away()
+        assert_snapshot(
+            self.footer,
+            name=self.snapshot_file_name(name),
+            mask_elements=[self.TESTIMONIALS_MASK_SELECTOR],
+        )
+
+    def expect_newsletter_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        self.scroll_to_footer()
+        expect(self.newsletter_section).to_be_visible()
+        self.move_mouse_away()
+        assert_snapshot(self.newsletter_section, name=self.snapshot_file_name(name))
 
     # endregion
     # ==========================================================================================================

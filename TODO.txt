@@ -1,6 +1,5 @@
 Lista rzeczy do zrobienia:
 
-– Dodać jakąś porównywarkę screenów i dostosować pod nią testy
 – Dodać raport Playwright lub Allure
 – Zrobić osobny katalog z testami Playwright bez otoczki BDD
 – Zaktualizować główne README projektu
