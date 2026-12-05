@@ -29,6 +29,10 @@ class ProductPage(BasePage):
 
     RATINGS = (1, 2, 3, 4, 5)
 
+    # Visual tests: the CAPTCHA image is a different random picture every time (also after a failed submit),
+    # so it is covered with a mask on review screenshots
+    REVIEW_CAPTCHA_MASK_SELECTOR = "#captcha_img"
+
     # endregion
     # ==========================================================================================================
 
@@ -194,6 +198,8 @@ class ProductPage(BasePage):
         self.tab_description.click()
 
     def open_reviews_tab(self) -> None:
+        # NOTE FOR ME: Kliknięcie przed zakończeniem ładowania strony wykonuje zwykłą nawigację pod href zamiast przełączenia taba
+        self.page.wait_for_load_state("load")
         self.tab_reviews.click()
 
     def open_tags_tab(self) -> None:
@@ -349,6 +355,34 @@ class ProductPage(BasePage):
         expect(self.tags.first).to_be_visible()
         self.move_mouse_away()
         assert_snapshot(self.tags_pane, name=self.snapshot_file_name(name))
+
+    def expect_review_form_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        # The whole Reviews tab content (current reviews + the "Write a review" form), without the rest of the page
+        expect(self.review_pane).to_be_visible()
+        expect(self.review_submit_button).to_be_visible()
+        expect(self.rating_star(5)).to_be_visible()
+        self.page.evaluate("async () => { await document.fonts.ready; }")
+        self.wait_for_review_captcha()
+        # NOTE FOR ME: Po kliknięciu zakładki układ panelu potrafi jeszcze urosnąć (zmierzone: ok. +44 px wysokości
+        # i -20 px w pionie), dlatego przed screenem czekamy, aż jego prostokąt przestanie się zmieniać.
+        # Focus i mysz ustawiamy PRZED tym czekaniem, bo też mogą zmienić wygląd, a mierzymy stan końcowy
+        self.blur_active_element()
+        self.move_mouse_away()
+        self.wait_for_layout_stable(self.review_pane)
+        assert_snapshot(
+            self.review_pane,
+            name=self.snapshot_file_name(name),
+            mask_elements=[self.REVIEW_CAPTCHA_MASK_SELECTOR],
+        )
+
+    def expect_review_error_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        expect(self.review_alert_error).to_be_visible()
+        self.move_mouse_away()
+        assert_snapshot(self.review_alert_error, name=self.snapshot_file_name(name))
+
+    def blur_active_element(self) -> None:
+        # After a click the button keeps the focus, and a focus outline would end up in the screenshot
+        self.page.evaluate("() => document.activeElement && document.activeElement.blur()")
 
     # endregion
     # ==========================================================================================================

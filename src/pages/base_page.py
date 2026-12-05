@@ -1,4 +1,5 @@
 import sys
+import time
 from typing import Literal
 
 from playwright.sync_api import Locator, Page, expect
@@ -303,6 +304,22 @@ class BasePage:
     def move_mouse_away(self) -> None:
         # The mouse stays where the last click was. If it hovers over a button, the screenshot would show the hover colour
         self.page.mouse.move(0, 0)
+
+    def wait_for_layout_stable(self, container: Locator, checks: int = 4, interval: int = 250,
+                               timeout: int = 10_000) -> None:
+        # NOTE FOR ME: Układ potrafi się przesuwać jeszcze po evencie "load" (późne doładowania),
+        # więc czekamy aż prostokąt kontenera będzie identyczny w kilku kolejnych pomiarach
+        deadline = time.monotonic() + timeout / 1000
+        previous = None
+        stable = 0
+        while time.monotonic() < deadline:
+            current = container.bounding_box()
+            stable = stable + 1 if current is not None and current == previous else 0
+            if stable >= checks:
+                return
+            previous = current
+            self.page.wait_for_timeout(interval)
+        raise AssertionError(f"Layout of {container} did not stabilise within {timeout} ms (last box: {previous})")
 
     def wait_for_images_loaded(self, container: Locator) -> None:
         # A screenshot taken before the images are loaded would never match the baseline
