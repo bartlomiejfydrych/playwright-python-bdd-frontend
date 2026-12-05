@@ -1,6 +1,7 @@
 import re
 
 from playwright.sync_api import Locator, Page, expect
+from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 
 from src.pages.account.account_base_page import AccountBasePage
 
@@ -175,6 +176,17 @@ class AccountDashboardPage(AccountBasePage):
 
     def expect_tile_value(self, name: str, value: str) -> None:
         expect(self.tile_value(name)).to_have_text(value)
+
+    # -----------------
+    # Visual assertions
+    # -----------------
+
+    def expect_quick_link_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str, link: str) -> None:
+        # Only one icon with its badge: the other badges (addresses, orders...) are not the subject here
+        # and the first name in the heading comes from the account
+        expect(self.quick_link_badge(link)).to_be_visible()
+        self.move_mouse_away()
+        assert_snapshot(self.quick_link(link), name=self.snapshot_file_name(name))
 
     # endregion
     # ==========================================================================================================

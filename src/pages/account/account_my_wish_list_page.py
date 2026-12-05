@@ -1,6 +1,7 @@
 import re
 
 from playwright.sync_api import Locator, Page, expect
+from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 
 from src.pages.account.account_base_page import AccountBasePage
 
@@ -25,6 +26,10 @@ class AccountMyWishListPage(AccountBasePage):
 
     COLUMNS = ("Image", "Name", "Model", "Unit Price", "Added to wish list", "Actions")
 
+    # Visual tests: the "Added to wish list" date is different every day, so the cells are covered with a mask.
+    # Selector is relative to the content panel
+    ADDED_DATE_MASK_SELECTOR = ".wishlist table tr[class^='wishlist_'] td:nth-child(5)"
+
     # endregion
     # ==========================================================================================================
 
@@ -41,6 +46,9 @@ class AccountMyWishListPage(AccountBasePage):
 
         # Breadcrumbs: Home > Account > My wish list (the last item is specific to this page)
         self.breadcrumb_wish_list_link = page.locator("section.breadcrumbs ul.breadcrumb a[href*='account/wishlist']")
+
+        # Content panel (heading, table or empty message, buttons)
+        self.content_panel = page.locator("#maincontainer .contentpanel")
 
         # Wish list table (header row has no class, product rows have class wishlist_<product_id>)
         self.table = page.locator(".wishlist table")
@@ -194,6 +202,27 @@ class AccountMyWishListPage(AccountBasePage):
 
     def expect_product_price(self, product_name: str, price: str) -> None:
         expect(self.row_price(product_name)).to_have_text(price)
+
+    # -----------------
+    # Visual assertions
+    # -----------------
+
+    def expect_empty_wish_list_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        self.expect_wish_list_empty()
+        self.move_mouse_away()
+        assert_snapshot(self.content_panel, name=self.snapshot_file_name(name))
+
+    def expect_wish_list_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        # Product images are loaded after the page, and the date column changes every day (masked)
+        self.expect_loaded()
+        expect(self.rows.first).to_be_visible()
+        self.wait_for_images_loaded(self.table)
+        self.move_mouse_away()
+        assert_snapshot(
+            self.content_panel,
+            name=self.snapshot_file_name(name),
+            mask_elements=[self.ADDED_DATE_MASK_SELECTOR],
+        )
 
     # endregion
     # ==========================================================================================================
