@@ -34,6 +34,7 @@ class SearchResultsPage(BasePage):
         # HEADING
         # -------
 
+        self.main_container = page.locator("#maincontainer")
         self.heading = page.locator("#maincontainer h1.heading1 .maintext")
 
         # ---------------
@@ -161,6 +162,14 @@ class SearchResultsPage(BasePage):
         self.wait_for_grid_images()
         self.move_mouse_away()  # a hovered product tile looks different
         assert_snapshot(self.grid, name=self.snapshot_file_name(name))
+
+    def expect_no_results_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
+        # No products = no images, so the whole main container (heading + criteria + message) is stable enough to compare
+        self.expect_loaded()
+        expect(self.message("There is no product that matches the search criteria.")).to_be_visible()
+        self.wait_for_layout_stable(self.main_container)
+        self.move_mouse_away()
+        assert_snapshot(self.main_container, name=self.snapshot_file_name(name))
 
     # endregion
     # ==========================================================================================================
