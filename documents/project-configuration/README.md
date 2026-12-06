@@ -7,6 +7,7 @@
    - [IDE PyCharm  – Instalacja](#ide-pycharm--instalacja)
    - [GitHub – Tworzenie i klonowanie repozytorium](#github--tworzenie-i-klonowanie-repozytorium)
    - [Dependencies – Instalacja](#dependencies--instalacja)
+   - [Allure CLI – Instalacja](#allure-cli--instalacja)
    - [Dalsze kroki — rozpoczęcie pisania testów](#dalsze-kroki--rozpoczęcie-pisania-testów)
 2. [🧩Dodatkowe](#dodatkowe)
    - [Typo — Poprawienie błędów w tekście dla plików (głównie Markdown) pisanych w języku polskim](#typo--poprawienie-błędów-w-tekście-dla-plików-głównie-markdown-pisanych-w-języku-polskim)
@@ -22,6 +23,7 @@
    - [Faker](#faker)
    - [pytest-playwright-visual-snapshot](#pytest-playwright-visual-snapshot)
    - [allure-pytest-bdd](#allure-pytest-bdd)
+   - [Allure CLI](#allure-cli)
 
 ---
 
@@ -164,7 +166,13 @@ Dodaj `venv/` do `.gitignore`.
    - **playwright install** – Pobiera binaria przeglądarek (Chromium, Firefox, WebKit). To osobny krok, bo `pip` ich nie instaluje. Możesz też podać konkretną: `playwright install chromium`.
    - **Faker** – Generator danych testowych (`pip install Faker`)
    - **pytest-playwright-visual-snapshot** – Plugin **pytesta** umożliwiający wykonywanie i porównywanie screenów (`pip install pytest-playwright-visual-snapshot`)
-   - **allure-pytest-bdd** 🔴TODO: Zainstalować w połowie lub na koniec projektu i opisać
+   - **allure-pytest-bdd** – Plugin **pytesta** integrujący **Allure Report** z `pytest-bdd`. Zapisuje wyniki testów
+     (kroki `Given/When/Then`, statusy, załączniki) do katalogu `allure-results` (`pip install allure-pytest-bdd`).
+     - Sam **nie generuje raportu HTML**. Do tego potrzebny jest osobny program **Allure CLI**, którego nie instaluje
+       się przez `pip` (patrz: [Allure CLI – Instalacja](#allure-cli--instalacja))
+     - **Nie instalujemy go razem z `allure-pytest`**. Oba pluginy rejestrują opcję `--alluredir` i `pytest` zgłosi błąd
+       `ValueError: option names {'--alluredir'} already added`. Do `pytest-bdd` wystarczy samo `allure-pytest-bdd`
+     - Razem z nim `pip` doinstaluje automatycznie m.in. `allure-python-commons` (wspólny kod Allure) oraz `attrs`
 8. Po instalacji generujemy plik z zależnościami (To taki odpowiednik `pom.xml` z Javy):
    ```bash
    pip freeze > requirements.txt
@@ -175,6 +183,36 @@ Dodaj `venv/` do `.gitignore`.
    ```
 9. Dodajemy do Git plik `requirements.txt` i pushujemy
 10. Możemy **rozpocząć pisanie testów**
+
+## Allure CLI – Instalacja
+
+Pluginy z `pip` (`allure-pytest-bdd`) zapisują tylko surowe wyniki do katalogu `allure-results`. Raport HTML generuje
+osobny program **Allure CLI**. Wymaga on **Javy** (JRE 8 lub nowszej).
+
+1. Sprawdzamy, czy mamy Javę:
+   ```bash
+   java -version
+   ```
+   Jeżeli komenda nie jest rozpoznawana, instalujemy JRE/JDK (np. Temurin z `adoptium.net` albo Amazon Corretto)
+   i otwieramy terminal ponownie
+2. Wchodzimy na stronę wydań Allure 2: https://github.com/allure-framework/allure2/releases
+3. Pobieramy najnowszy plik `allure-<wersja>.zip`
+4. Rozpakowujemy go w stałe miejsce, np. `C:\Tools\allure`  
+   W środku powinien być katalog `bin` z plikiem `allure.bat`
+5. Dodajemy katalog `bin` do zmiennej `Path` użytkownika:
+   - `Start` → `Edytuj zmienne środowiskowe systemu` → `Zmienne środowiskowe`
+   - `Path` → `Edytuj` → `Nowy` → wklejamy ścieżkę, np. `C:\Tools\allure\bin` → `OK`
+6. **Zamykamy i otwieramy ponownie** terminal oraz IDE. Stare okna nie widzą nowego `PATH`
+7. Sprawdzamy instalację:
+   ```bash
+   allure --version
+   ```
+   Powinien się pojawić numer wersji, np. `2.46.2`
+
+**Alternatywa: Scoop**  
+Można też użyć `scoop install allure`, ale wymaga to wcześniej zainstalowanego **Scoop** (instaluje się go z PowerShella).
+Bez niego komenda `scoop` zwraca błąd `'scoop' is not recognized as an internal or external command`.
+Dla jednego narzędzia ręczna instalacja jest prostsza.
 
 ## Dalsze kroki — rozpoczęcie pisania testów
 
@@ -2496,16 +2534,23 @@ Instalujesz plugin przez:
 pip install allure-pytest-bdd
 ```
 
-W projekcie, w którym używasz również zwykłego `allure-pytest`, możesz mieć oba pluginy, ale ich role są różne:
+Ważne: **nie instalujemy jednocześnie `allure-pytest` i `allure-pytest-bdd`**. To dwa osobne, konkurujące pluginy,
+które rejestrują tę samą opcję `--alluredir`. Przy próbie użycia obu `pytest` kończy się błędem:
+
+```text
+ValueError: option names {'--alluredir'} already added
+```
+
+Role są takie:
 
 ```text
 allure-pytest
       ↓
-zwykłe testy pytest
+zwykłe testy pytest (bez BDD)
 
 allure-pytest-bdd
       ↓
-testy pytest-bdd
+testy pytest-bdd (wystarcza samo to, bez allure-pytest)
 ```
 
 ### 3. Przykład
@@ -2549,6 +2594,8 @@ Uruchamiasz:
 pytest --alluredir=allure-results
 ```
 
+(W tym projekcie opcja `--alluredir` jest już wpisana w `pytest.ini`, więc wystarczy samo `pytest`. Patrz punkt 7.)
+
 Po wykonaniu testów powstają dane dla Allure w katalogu:
 
 ```text
@@ -2582,16 +2629,16 @@ Feature: Login
 
 To jest szczególnie przydatne w projektach, gdzie scenariusze BDD mają być czytelne również dla osób nietechnicznych.
 
-### 5. `allure-pytest-bdd` a `allure-pytest`
+### 5. `allure-pytest-bdd` a `allure-pytest`, `Allure CLI`
 
 Warto zapamiętać różnicę:
 
-| Plugin              | Do czego służy                       |
-| ------------------- | ------------------------------------ |
-| `allure-pytest`     | integruje Allure z pytest            |
-| `allure-pytest-bdd` | integruje Allure z pytest-bdd        |
-| `pytest-bdd`        | umożliwia pisanie testów BDD/Gherkin |
-| `allure`            | generuje i prezentuje raporty        |
+| Plugin              | Do czego służy                                                                                |
+|---------------------|-----------------------------------------------------------------------------------------------|
+| `allure-pytest`     | integruje Allure ze zwykłym pytest (bez BDD), **nie instalować razem z `allure-pytest-bdd`**  |
+| `allure-pytest-bdd` | integruje Allure z pytest-bdd                                                                 |
+| `pytest-bdd`        | umożliwia pisanie testów BDD/Gherkin                                                          |
+| `Allure CLI`        | generuje i prezentuje raport HTML na podstawie `allure-results` (osobny program, wymaga Javy) |
 
 Czyli `allure-pytest-bdd` jest **warstwą integracyjną**, a nie osobnym frameworkiem testowym.
 
@@ -2647,7 +2694,148 @@ allure-pytest-bdd
 Allure Report
 ```
 
+### 7. Konfiguracja w tym projekcie
+
+#### `requirements.txt`
+
+```text
+allure-pytest-bdd
+allure-python-commons
+attrs
+```
+
+`allure-python-commons` i `attrs` instalują się automatycznie razem z pluginem. Trafiają do `requirements.txt` po
+`pip freeze`, więc nie dopisujemy ich ręcznie, o ile używamy `pip freeze`.
+
+#### `pytest.ini` (`addopts`)
+
+```ini
+addopts = --gherkin-terminal-reporter -vv
+    --alluredir=allure-results --clean-alluredir
+    --tracing retain-on-failure --video retain-on-failure --screenshot only-on-failure
+```
+
+| Opcja                          | Działanie                                                                              |
+|--------------------------------|----------------------------------------------------------------------------------------|
+| `--alluredir=allure-results`   | katalog, do którego plugin zapisuje wyniki                                             |
+| `--clean-alluredir`            | czyści ten katalog przy każdym uruchomieniu, więc nie mieszają się stare i nowe wyniki |
+| `--tracing retain-on-failure`  | plik `trace.zip` tylko dla testów, które się nie powiodły                              |
+| `--video retain-on-failure`    | nagranie `.webm` tylko dla testów, które się nie powiodły                              |
+| `--screenshot only-on-failure` | zrzut ekranu `.png` tylko dla testów, które się nie powiodły                           |
+
+Kolejne linie `addopts` muszą być wcięte (4 spacje), inaczej `pytest` ich nie dołączy.
+
+#### `.gitignore`
+
+```text
+allure-results
+allure-report
+test-results
+```
+
+#### `tests/conftest.py` (sekcja `ALLURE REPORT`)
+
+Hooki w `conftest.py` robią trzy rzeczy:
+
+1. **Czyszczenie starego raportu** – `pytest_sessionstart` usuwa katalog `allure-report` na starcie każdego uruchomienia
+2. **Załączniki** – `pytest_runtest_setup` zapamiętuje pliki istniejące przed testem, a `pytest_runtest_teardown`
+   dołącza do raportu **nowe** pliki z `test-results` i `snapshot_failures` (`.png`, `.webm`, `.zip`).
+   Robimy to po teardownie, bo Playwright zapisuje trace, wideo i screenshot dopiero przy zamykaniu kontekstu
+3. **Generowanie raportu** – `pytest_terminal_summary` zapisuje `environment.properties` i, jeżeli **Allure CLI**
+   jest w `PATH`, wywołuje `allure generate`. Bez Allure CLI wypisuje podpowiedź, co zrobić
+
+#### Co czyści się przy każdym uruchomieniu
+
+| Katalog              | Kto czyści                                          |
+|----------------------|-----------------------------------------------------|
+| `allure-results`     | Allure (`--clean-alluredir`)                        |
+| `allure-report`      | hook `pytest_sessionstart` w `conftest.py`          |
+| `test-results`       | `pytest-playwright`                                 |
+| `snapshot_failures`  | `pytest-playwright-visual-snapshot`                 |
+
+### 8. Jak wygląda cały przepływ w projekcie
+
+```text
+pytest
+   ↓
+allure-pytest-bdd zapisuje wyniki → allure-results/
+   ↓
+hooki w conftest.py dołączają screenshoty, wideo, trace i obrazy z testów wizualnych
+   ↓
+Allure CLI (allure generate) → allure-report/
+   ↓
+allure open allure-report
+```
+
+Załączniki pojawiają się **tylko przy testach, które się nie powiodły**. Dla testów wizualnych w raporcie są obrazy
+`actual`, `expected` i `diff`. Plik `trace.zip` można pobrać z raportu i otworzyć poleceniem:
+
+```bash
+playwright show-trace trace.zip
+```
+
+albo na stronie https://trace.playwright.dev
+
+#### Jak sprawdzić, że załączniki działają (test wizualny)
+
+1. Uszkadzamy jeden wzorzec, zamalowując jego część, np. dla `tests/steps/visual/test_product_tags_visual.py`
+   (obraz musi zachować ten sam rozmiar)
+2. Uruchamiamy tylko ten scenariusz: `pytest tests/steps/visual/test_product_tags_visual.py -k tags_tab_looks`
+3. W raporcie sprawdzamy załączniki `actual`, `expected`, `diff`
+4. Przywracamy wzorzec: `git checkout -- tests/snapshots/test_product_tags_visual/test_the_tags_tab_looks_as_expected`
+
 ### Krótka definicja do notatek
 
 > **allure-pytest-bdd** – plugin integrujący Allure Report z `pytest-bdd`, umożliwiający raportowanie testów BDD/Gherkin
 > w Allure, wraz ze scenariuszami, krokami `Given/When/Then`, statusami, błędami i załącznikami.
+
+---
+
+## 📕Allure CLI
+
+**Allure CLI** to osobny program (nie biblioteka Pythona), który zamienia surowe wyniki testów z katalogu
+`allure-results` na gotowy **raport HTML**.
+
+To ważne rozróżnienie:
+
+```text
+allure-pytest-bdd
+      ↓
+zapisuje wyniki (pliki JSON i załączniki) do allure-results/
+
+Allure CLI
+      ↓
+generuje z nich raport HTML (allure-report/)
+```
+
+Bez Allure CLI testy nadal się wykonują i `allure-results` się zapisuje, ale raportu HTML nie da się wygenerować.
+
+### 1. Wymagania
+
+* **Java** (JRE 8 lub nowszej) – sprawdzamy poleceniem `java -version`,
+* Allure CLI **nie instaluje się przez `pip`** i **nie powinno trafiać do `requirements.txt`**. To narzędzie
+  środowiska, podobnie jak polecenie `playwright install`.
+
+Instalacja jest opisana w sekcji [Allure CLI – Instalacja](#allure-cli--instalacja).
+
+### 2. Najczęściej używane polecenia
+
+| Polecenie                                                 | Działanie                                                          |
+|-----------------------------------------------------------|--------------------------------------------------------------------|
+| `allure --version`                                        | sprawdza wersję i czy program jest w `PATH`                        |
+| `allure generate allure-results -o allure-report --clean` | generuje statyczny raport do katalogu `allure-report`              |
+| `allure open allure-report`                               | otwiera wygenerowany raport w przeglądarce (zatrzymanie: `Ctrl+C`) |
+| `allure serve allure-results`                             | generuje raport do katalogu tymczasowego i od razu go otwiera      |
+
+W tym projekcie `allure generate` wywołuje automatycznie `conftest.py` po każdym uruchomieniu `pytest`.
+
+### 3. Allure 2 a Allure 3
+
+Opisane tu Allure CLI to **Allure 2** (wymaga Javy). Istnieje też **Allure 3**, oparte o Node.js (bez Javy), instalowane
+przez `npm install -g allure`. W momencie pisania notatek (grudzień 2026) źródła opisywały je jako wersję **beta**,
+a polecenia i flagi mogą się różnić od Allure 2. W projekcie nie jest używane.
+
+### Krótka definicja do notatek
+
+> **Allure CLI** – osobny program (wymaga Javy), który generuje raport HTML z wyników zapisanych przez
+> `allure-pytest-bdd` w katalogu `allure-results`. Nie jest pakietem Pythona i nie instaluje się przez `pip`.

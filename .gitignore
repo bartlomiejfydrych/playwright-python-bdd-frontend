@@ -4,6 +4,9 @@
 
 temp
 snapshot_failures
+allure-results
+allure-report
+test-results
 
 # ==========================================================================================================
 # PYTHON AND IDE

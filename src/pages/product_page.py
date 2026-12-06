@@ -204,6 +204,8 @@ class ProductPage(BasePage):
 
     def open_tags_tab(self) -> None:
         self.tab_tags.click()
+        expect(self.tags_pane).to_be_visible()
+        expect(self.tags.first).to_be_visible()
 
     def click_tag(self, name: str) -> None:
         self.tag_link(name).click()

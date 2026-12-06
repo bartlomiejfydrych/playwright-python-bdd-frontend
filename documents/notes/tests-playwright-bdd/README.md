@@ -16,6 +16,7 @@
 - [PROBLEM: Nietypowa ścieżka projektu blokuje uruchamianie plików Python przez IDE](#problem-nietypowa-ścieżka-projektu-blokuje-uruchamianie-plików-python-przez-ide)
 - [Base Page vs. Home Page – Czym się różnią](#base-page-vs-home-page--czym-się-różnią)
 - [pytest-playwright-visual-snapshot – Konfiguracja porównywarki screenów](#pytest-playwright-visual-snapshot--konfiguracja-porównywarki-screenów)
+- [Allure Report – Konfiguracja raportów z testów](#allure-report--konfiguracja-raportów-z-testów)
 
 ---
 
@@ -673,3 +674,530 @@ W testach BDD wywołanie ląduje w kroku (`@then`), a `assert_snapshot` jest dos
 - Napisać pierwsze testy wizualne (feature + kroki z `assert_snapshot`) i wygenerować wzorce.
 - Zdecydować, które komponenty i strony porównywać oraz co maskować.
 - Jeśli pojawi się CI na Linuxie: wygenerować tam osobne wzorce, najlepiej w tym samym środowisku (np. Docker).
+
+---
+
+# 📄Allure Report – Konfiguracja raportów z testów
+
+Notatki z konfiguracji raportów z testów w projekcie `playwright-python-bdd-frontend`
+(Python + Playwright + pytest + pytest-bdd).
+
+Opis jest pisany krok po kroku, tak żeby osoba, która nie widziała projektu, mogła skonfigurować wszystko od zera.
+Krótki opis samych pakietów jest w osobnym pliku:
+[Dependencies — Opis](../../project-configuration/README.md#dependencies--opis).
+
+Sprawdzone z: Allure CLI 2.46.2, Java (Amazon Corretto) 21.0.11, `allure-pytest-bdd` 2.16.2, pytest 9.1.1,
+pytest-bdd 8.1.0, pytest-playwright 0.9.0, Windows + PyCharm.
+
+## 1. Po co to wszystko
+
+Po uruchomieniu testów konsola mówi tylko, ile testów przeszło, a ile nie. **Raport** pokazuje więcej:
+
+- każdy scenariusz z jego krokami `Given / When / Then`,
+- przy testach, które się nie powiodły: błąd, **screenshot**, **nagranie wideo** i **trace**,
+- przy testach wizualnych: obrazy `actual`, `expected` i `diff` (czyli co dokładnie się zmieniło na stronie),
+- statystyki, podział na funkcjonalności i tagi (markery).
+
+### Dlaczego nie ma tego „z pudełka"
+
+- W Playwright dla **Node/TypeScript** są wbudowane reportery (`html`, `junit`, `json`).
+- W Playwright dla **Pythona ich nie ma**. Testy uruchamia `pytest`, więc raport musi pochodzić z **pluginu do pytesta**.
+- Playwright w Pythonie daje tylko **artefakty** do diagnozy (zrzuty ekranu, wideo, trace). Raport trzeba zbudować samemu.
+
+### Możliwości, które rozważaliśmy
+
+| Rozwiązanie                         | Zalety                                                       | Wady                                                              |
+|-------------------------------------|--------------------------------------------------------------|-------------------------------------------------------------------|
+| `pytest-html`                       | czysty pakiet z `pip`, jeden plik HTML, bez Javy             | słabo pokazuje kroki Gherkina i załączniki                        |
+| **Allure** (`allure-pytest-bdd`)    | kroki BDD, załączniki, tagi, ładny raport                    | raport generuje osobny program (**Allure CLI**, wymaga **Javy**)  |
+| Allure 3 (Node.js)                  | bez Javy                                                     | w momencie pisania notatek (grudzień 2026) opisywane jako beta    |
+
+**Wybrane rozwiązanie: Allure 2** (`allure-pytest-bdd` + Allure CLI + Java).
+
+### Z czego składa się Allure (to ważne)
+
+Allure to **dwie osobne części**. Najczęstszy błąd to myślenie, że wystarczy `pip install`.
+
+```text
+1) allure-pytest-bdd  (pakiet Pythona, pip)
+      ↓
+   w trakcie testów zapisuje surowe wyniki (JSON + załączniki) do katalogu allure-results/
+
+2) Allure CLI  (osobny program, wymaga Javy, NIE jest z pip)
+      ↓
+   zamienia allure-results/ na gotowy raport HTML
+```
+
+Bez części 2 testy nadal się wykonują i `allure-results` się zapisuje, ale raportu HTML nie da się wygenerować.
+
+## 2. Wymagania: Java (sprawdzenie i instalacja)
+
+**Dlaczego Java:** Allure CLI w wersji 2 jest napisane w Javie. Potrzebna jest **Java 8 lub nowsza** (JRE albo JDK).
+Java jest potrzebna **tylko** do generowania i otwierania raportu. Same testy jej nie używają.
+
+### 2.1. Sprawdzenie, czy Java jest zainstalowana
+
+Otwórz terminal (CMD) i wpisz:
+
+```
+java -version
+```
+
+**Jeżeli jest zainstalowana**, zobaczysz coś takiego (wersja `8` lub wyższa jest w porządku):
+
+```
+openjdk version "21.0.11" 2026-04-21 LTS
+OpenJDK Runtime Environment Corretto-21.0.11.10.1 (build 21.0.11+10-LTS)
+OpenJDK 64-Bit Server VM Corretto-21.0.11.10.1 (build 21.0.11+10-LTS, mixed mode, sharing)
+```
+
+Wtedy **przejdź do punktu 3**.
+
+**Jeżeli nie jest zainstalowana**, zobaczysz:
+
+```
+'java' is not recognized as an internal or external command,
+operable program or batch file.
+```
+
+Wtedy wykonaj punkt 2.2.
+
+### 2.2. Instalacja Javy
+
+1. Wejdź na stronę dystrybucji Javy, np. **Temurin**: https://adoptium.net/ (alternatywa: **Amazon Corretto**)
+2. Pobierz instalator dla Windows (najlepiej wersję **LTS**, czyli z długim wsparciem)
+3. Uruchom instalator. Jeżeli ma opcje dodania Javy do `PATH` oraz ustawienia `JAVA_HOME`, zaznacz je
+4. **Zamknij i otwórz ponownie terminal** (i IDE). Stare okna nie widzą zmian w `PATH`
+5. Sprawdź ponownie `java -version`. Powinien pojawić się numer wersji
+
+> Jeżeli nie chcesz instalować Javy: patrz punkt 12 (Allure 3 oparte o Node.js albo `pytest-html`).
+
+## 3. Instalacja pakietów Pythona
+
+1. Aktywuj venv projektu (Windows):
+   ```
+   .venv\Scripts\activate
+   ```
+2. Zainstaluj plugin:
+   ```
+   pip install allure-pytest-bdd==2.16.2
+   ```
+   Wciągnie też: `allure-python-commons` (wspólny kod Allure) i `attrs`.
+3. Sprawdź, co się zainstalowało:
+   ```
+   pip list | findstr allure
+   ```
+   Powinny być widoczne `allure-pytest-bdd` i `allure-python-commons`.
+4. Sprawdź, czy pytest wykrył plugin:
+   ```
+   pytest --help | findstr alluredir
+   ```
+   Powinny być widoczne opcje `--alluredir` i `--clean-alluredir`.
+5. Dopisz **ręcznie** trzy linie do `requirements.txt` (plik jest alfabetyczny, więc idą na samą górę, a `attrs` przed `certifi`):
+   ```
+   allure-pytest-bdd==2.16.2
+   allure-python-commons==2.16.2
+   attrs==26.1.0
+   ```
+   Ręcznie, bo `pip freeze > requirements.txt` potrafi przepisać cały plik w innym formacie.
+   Po zmianie sprawdź `git diff`, czy dodały się tylko te linie.
+   Ktoś inny (lub CI) zainstaluje wszystko jedną komendą: `pip install -r requirements.txt`.
+
+### Uwaga: NIE instaluj `allure-pytest`
+
+Istnieje też pakiet `allure-pytest` (dla zwykłych testów pytest, bez BDD). To **konkurencyjny** plugin: `allure-pytest`
+i `allure-pytest-bdd` rejestrują tę samą opcję `--alluredir`. Zainstalowane razem powodują błąd
+`ValueError: option names {'--alluredir'} already added` (patrz punkt 10.1).
+
+Do `pytest-bdd` wystarczy **samo `allure-pytest-bdd`**.
+
+## 4. Instalacja Allure CLI
+
+Allure CLI **nie instaluje się przez `pip`** i **nie trafia do `requirements.txt`**. To narzędzie środowiska
+(podobnie jak polecenie `playwright install`).
+
+1. Wejdź na stronę wydań Allure 2: https://github.com/allure-framework/allure2/releases
+2. Pobierz najnowszy plik `allure-<wersja>.zip`
+3. Rozpakuj go w stałe miejsce, np. `C:\Tools\allure`  
+   W środku powinien być katalog `bin` z plikiem `allure.bat`
+4. Dodaj katalog `bin` do zmiennej `Path` użytkownika:
+   - `Start` → wpisz `Edytuj zmienne środowiskowe systemu` → `Zmienne środowiskowe`
+   - W zmiennych użytkownika zaznacz `Path` → `Edytuj` → `Nowy`
+   - Wklej ścieżkę do katalogu `bin`, np. `C:\Tools\allure\bin`
+   - Zatwierdź wszystko przez `OK`
+5. **Zamknij i otwórz ponownie** terminal oraz IDE (PyCharm). To krok, o którym najłatwiej zapomnieć
+6. Sprawdź instalację (z aktywnym `.venv`):
+   ```
+   allure --version
+   ```
+   Powinien pojawić się numer wersji, np. `2.46.2`
+
+### Alternatywa: Scoop
+
+Można też użyć `scoop install allure`, ale wymaga to wcześniej zainstalowanego menedżera **Scoop**
+(instaluje się go z PowerShella). Bez niego dostaniesz błąd:
+
+```
+'scoop' is not recognized as an internal or external command
+```
+
+Dla jednego narzędzia ręczna instalacja jest prostsza.
+
+## 5. Wtyczka IDE „Allure" (otwieranie raportu z poziomu PyCharm)
+
+Raport można otworzyć w przeglądarce z IDE, bez wpisywania poleceń:
+
+1. Uruchom testy (`pytest`), żeby powstał katalog `allure-results`
+2. Kliknij **prawym** przyciskiem na katalog `allure-results`
+3. Wybierz `Allure` → `Serve`
+4. Raport otworzy się w przeglądarce
+
+Wtyczka działa tak jak polecenie `allure serve allure-results` (raport jest budowany na bieżąco z aktualnych wyników).
+Opis instalacji wtyczki jest w: [Pluginy do IDE → Allure Report](../../project-configuration/README.md#allure-report).
+
+Można więc korzystać z dwóch sposobów (patrz punkt 7):
+
+| Sposób                                          | Co robi                                                                  |
+|-------------------------------------------------|--------------------------------------------------------------------------|
+| wtyczka IDE (`allure-results` → Allure → Serve) | otwiera raport zbudowany z ostatnich wyników                             |
+| `allure open allure-report`                     | otwiera raport wygenerowany automatycznie przez `conftest.py` po testach |
+
+## 6. Konfiguracja w repo
+
+### 6.1. `pytest.ini` – `addopts`
+
+Zamień linię `addopts` na:
+
+```ini
+addopts = --gherkin-terminal-reporter -vv
+    --alluredir=allure-results --clean-alluredir
+    --tracing retain-on-failure --video retain-on-failure --screenshot only-on-failure
+```
+
+| Opcja                          | Działanie                                                                                     |
+|--------------------------------|-----------------------------------------------------------------------------------------------|
+| `--alluredir=allure-results`   | katalog, do którego plugin zapisuje wyniki                                                    |
+| `--clean-alluredir`            | czyści ten katalog przy każdym uruchomieniu, więc stare i nowe wyniki się nie mieszają        |
+| `--tracing retain-on-failure`  | `trace.zip` tylko dla testów, które się nie powiodły                                          |
+| `--video retain-on-failure`    | nagranie `.webm` tylko dla testów, które się nie powiodły                                     |
+| `--screenshot only-on-failure` | zrzut ekranu `.png` tylko dla testów, które się nie powiodły                                  |
+
+**Uwaga:** kolejne linie `addopts` muszą być **wcięte** (4 spacje). Bez wcięcia `pytest` ich nie dołączy do opcji.
+
+`retain-on-failure` / `only-on-failure` oznaczają, że dla testów **zaliczonych** nic nie jest zapisywane. Dzięki temu
+uruchomienia nie są wolniejsze ani cięższe niż to konieczne.
+
+### 6.2. `.gitignore`
+
+W sekcji `MY FILES`, pod `temp` i `snapshot_failures`:
+
+```
+allure-results
+allure-report
+test-results
+```
+
+**Po co:** to wyniki i raporty generowane przy każdym uruchomieniu, nie mają trafiać do repo.
+`test-results` to katalog, w którym `pytest-playwright` zapisuje screenshoty, wideo i trace.
+
+### 6.3. `tests/conftest.py`
+
+Sam plugin zapisuje kroki i błędy, ale **nie wie**, że Playwright zapisał screenshot, wideo czy trace, ani że test
+wizualny zostawił obrazy w `snapshot_failures`. Dlatego dopisujemy w `conftest.py` hooki, które dołączają te pliki
+do raportu, czyszczą stary raport i generują nowy.
+
+**Krok A.** Na samej górze pliku zamień importy na:
+
+```python
+import platform
+import shutil
+import subprocess
+from pathlib import Path
+
+import allure
+import pytest
+from allure_commons.types import AttachmentType
+from playwright.sync_api import Page, Playwright, StorageState
+
+from src.api.auth import login_via_api
+```
+
+**Krok B.** Na samym końcu pliku dopisz sekcję:
+
+```python
+# ==========================================================================================================
+# region ALLURE REPORT
+# ==========================================================================================================
+
+# NOTE FOR ME: Ta nazwa musi się zgadzać z `--alluredir` w pytest.ini.
+ALLURE_RESULTS_DIR = Path("allure-results")
+ALLURE_REPORT_DIR = Path("allure-report")
+
+# Extensions of the artifacts (from pytest-playwright and from the visual snapshots) attached to the report.
+ATTACHMENT_TYPES = {
+    ".png": AttachmentType.PNG,
+    ".webm": AttachmentType.WEBM,
+    ".zip": AttachmentType.ZIP,  # Playwright trace; open it with `playwright show-trace <file>` or https://trace.playwright.dev
+}
+
+_FILES_BEFORE_TEST = pytest.StashKey[set[Path]]()
+
+
+def _artifact_dirs(config: pytest.Config) -> list[Path]:
+    # `--output` is the pytest-playwright folder (screenshots, videos, traces).
+    # The second one is the folder with the actual/expected/diff images of the visual tests.
+    return [
+        Path(config.getoption("--output")),
+        Path(config.getini("playwright_visual_snapshot_failures_path")),
+    ]
+
+
+def _list_files(directories: list[Path]) -> set[Path]:
+    return {path for directory in directories if directory.exists() for path in directory.rglob("*") if path.is_file()}
+
+
+def pytest_sessionstart(session: pytest.Session) -> None:
+    # Every run starts with a clean report, so an old report can never be mistaken for the new one.
+    # NOTE FOR ME: `allure-results` czyści sam Allure (`--clean-alluredir` w pytest.ini), więc tu zostaje tylko gotowy raport.
+    if not session.config.option.collectonly:
+        shutil.rmtree(ALLURE_REPORT_DIR, ignore_errors=True)
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_setup(item: pytest.Item):
+    # Remember which files exist before the test, so that after it we can attach only the new ones.
+    item.stash[_FILES_BEFORE_TEST] = _list_files(_artifact_dirs(item.config))
+    yield
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_teardown(item: pytest.Item):
+    yield
+    # NOTE FOR ME: Dopiero po teardownie pliki istnieją, bo Playwright zapisuje trace/wideo/screenshot przy zamykaniu
+    # kontekstu. Allure zamyka wynik testu jeszcze później, więc załączniki można tu bezpiecznie dodać.
+    # Dla testów, które przeszły, nic się nie pojawia (`retain-on-failure` / `only-on-failure`).
+    before = item.stash.get(_FILES_BEFORE_TEST, set())
+    for path in sorted(_list_files(_artifact_dirs(item.config)) - before):
+        if path.suffix in ATTACHMENT_TYPES:
+            allure.attach.file(
+                str(path),
+                name=path.name,
+                attachment_type=ATTACHMENT_TYPES[path.suffix],
+                extension=path.suffix.lstrip("."),
+            )
+
+
+def pytest_terminal_summary(terminalreporter, config: pytest.Config) -> None:
+    # NOTE FOR ME: Robimy to tutaj, a nie w `pytest_sessionfinish`, bo w `sessionfinish` pytest jeszcze przechwytuje
+    # wyjście (print i podproces nic by nie wypisały). Tu możemy pisać przez `terminalreporter`.
+    if config.option.collectonly or not ALLURE_RESULTS_DIR.exists():
+        return
+
+    ALLURE_RESULTS_DIR.joinpath("environment.properties").write_text(
+        "\n".join([
+            f"Base_URL={config.getini('base_url')}",
+            f"Browser={', '.join(config.getoption('--browser') or ['chromium'])}",
+            f"Python={platform.python_version()}",
+            f"OS={platform.platform()}",
+        ]) + "\n",
+        encoding="utf-8",
+    )
+
+    # Generates the HTML report automatically, when the Allure CLI is installed.
+    allure_cli = shutil.which("allure")
+    if allure_cli is None:
+        terminalreporter.write_line(
+            f"Allure CLI not found - report not generated. After installing it run: "
+            f"allure generate {ALLURE_RESULTS_DIR} -o {ALLURE_REPORT_DIR} --clean",
+            yellow=True,
+        )
+        return
+    result = subprocess.run(
+        [allure_cli, "generate", str(ALLURE_RESULTS_DIR), "-o", str(ALLURE_REPORT_DIR), "--clean"],
+        capture_output=True, text=True, check=False,
+    )
+    if result.returncode == 0:
+        terminalreporter.write_line(f"Allure report generated. Open it with: allure open {ALLURE_REPORT_DIR}", green=True)
+    else:
+        terminalreporter.write_line(f"Allure report generation failed:\n{result.stdout}{result.stderr}", red=True)
+
+
+# endregion
+# ==========================================================================================================
+```
+
+#### Jak to działa (po kolei)
+
+| Fragment                         | Co robi i dlaczego                                                                                                  |
+|----------------------------------|---------------------------------------------------------------------------------------------------------------------|
+| `ATTACHMENT_TYPES`               | mówi, jakie pliki dołączamy: `.png` (zrzuty i obrazy wizualne), `.webm` (wideo), `.zip` (trace)                     |
+| `_artifact_dirs()`               | wskazuje katalogi, w których pojawiają się artefakty: `--output` (`test-results`) i `snapshot_failures`             |
+| `pytest_sessionstart`            | na starcie każdego uruchomienia usuwa stary `allure-report`, żeby nie pomylić go z nowym                            |
+| `pytest_runtest_setup`           | **przed** testem zapamiętuje, jakie pliki już istnieją                                                              |
+| `pytest_runtest_teardown`        | **po** teście dołącza do raportu tylko **nowe** pliki (różnica przed/po)                                            |
+| `pytest_terminal_summary`        | zapisuje `environment.properties` i, jeżeli Allure CLI jest w `PATH`, generuje `allure-report`                      |
+
+**Dlaczego załączniki dodajemy dopiero po teardownie:** Playwright zapisuje trace, wideo i screenshot dopiero przy
+zamykaniu kontekstu przeglądarki, czyli przy sprzątaniu po teście. Wcześniej tych plików jeszcze nie ma.
+Allure zamyka wynik testu jeszcze później, więc załączniki można w tym miejscu bezpiecznie dodać.
+
+**Dlaczego raport generujemy w `pytest_terminal_summary`, a nie w `pytest_sessionfinish`:** w `sessionfinish` pytest
+jeszcze przechwytuje wyjście, więc komunikaty z `print` i z podprocesu nigdzie by się nie wyświetliły. W
+`pytest_terminal_summary` można pisać przez `terminalreporter`.
+
+**Co jeśli nie ma Allure CLI:** testy działają normalnie, a na końcu pojawia się żółta podpowiedź z poleceniem do
+ręcznego wygenerowania raportu. Konfiguracja nie psuje się bez Allure CLI.
+
+## 7. Pierwsze uruchomienie i sprawdzenie
+
+1. W terminalu z aktywnym `.venv`, w katalogu projektu:
+   ```
+   pytest
+   ```
+2. Na samym końcu wyniku, pod podsumowaniem, szukaj jednej z linii:
+   - zielona: `Allure report generated. Open it with: allure open allure-report`
+   - żółta: `Allure CLI not found - report not generated. ...` (brak Allure CLI w `PATH`, patrz punkt 4)
+   - czerwona: `Allure report generation failed: ...` (wklej komunikat do wyszukiwarki lub przeanalizuj, patrz punkt 10)
+3. Otwórz raport jednym z dwóch sposobów:
+   - `allure open allure-report` (zatrzymanie: `Ctrl+C`)
+   - albo prawy klik na `allure-results` → `Allure` → `Serve`
+
+### Co sprawdzić w raporcie
+
+1. W zakładce **Suites** albo **Behaviors** wejdź w dowolny test. Powinny być widoczne kroki `Given / When / Then`
+2. Wejdź w test, który się nie powiódł. Powinien mieć załączniki: screenshot, wideo i `trace.zip`
+3. Uruchom `pytest` drugi raz. Raport ma odzwierciedlać **tylko ostatni przebieg**, bez wyników z poprzedniego
+
+Jeżeli wszystkie testy przejdą, nie zobaczysz żadnych załączników. To normalne, bo zapisują się tylko dla testów,
+które się nie powiodły.
+
+### Trace z raportu
+
+Plik `trace.zip` pobierz z raportu i otwórz poleceniem:
+
+```
+playwright show-trace trace.zip
+```
+
+albo na stronie https://trace.playwright.dev
+
+## 8. Test załączników dla testów wizualnych (jak „celowo wywalić" test)
+
+Żeby zobaczyć, że w raporcie pojawiają się obrazy `actual`, `expected` i `diff`, trzeba spowodować różnicę wizualną.
+Najprościej **uszkodzić wzorzec**, a nie kod testu. Poniżej przykład dla
+`tests/steps/visual/test_product_tags_visual.py`.
+
+1. Sprawdź, że wzorce są niezmienione (nic nie powinno się wyświetlić):
+   ```
+   git status tests/snapshots
+   ```
+2. Zamaluj czerwonym prostokątem lewą część wzorca (rozmiar obrazka się nie zmienia):
+   ```
+   python -c "from PIL import Image, ImageDraw; p=r'tests/snapshots/test_product_tags_visual/test_the_tags_tab_looks_as_expected/product_tags_tab[win32].png'; im=Image.open(p).convert('RGB'); ImageDraw.Draw(im).rectangle((0, 0, im.width // 3, im.height), fill='red'); im.save(p)"
+   ```
+3. Uruchom tylko ten scenariusz:
+   ```
+   pytest tests/steps/visual/test_product_tags_visual.py -k tags_tab_looks
+   ```
+   Test powinien się nie powieść na kroku „the tags tab matches the visual snapshot". Tak ma być
+4. Otwórz raport i w tym teście sprawdź załączniki: `actual`, `expected` i `diff` (oraz screenshot, wideo i trace)
+5. **Przywróć wzorzec z Gita (ważne):**
+   ```
+   git checkout -- tests/snapshots/test_product_tags_visual/test_the_tags_tab_looks_as_expected
+   ```
+   Potem `git status tests/snapshots` ma znów być pusty. Uruchom ten test jeszcze raz, powinien przejść.
+
+## 9. Co czyści się przy każdym uruchomieniu
+
+Każde nowe uruchomienie `pytest` zaczyna od czystych katalogów, więc stare pliki i stary raport nigdy nie mieszają się z nowymi.
+
+| Katalog              | Kto czyści                                                  |
+|----------------------|-------------------------------------------------------------|
+| `allure-results`     | Allure (`--clean-alluredir` w `pytest.ini`)                 |
+| `allure-report`      | hook `pytest_sessionstart` w `conftest.py`                  |
+| `test-results`       | `pytest-playwright` (sam usuwa katalog na starcie sesji)    |
+| `snapshot_failures`  | `pytest-playwright-visual-snapshot`                         |
+
+Wniosek: nie trzymaj w tych katalogach niczego cennego.
+
+## 10. Rozwiązywanie problemów
+
+### 10.1. `ValueError: option names {'--alluredir'} already added`
+
+**Objaw:** `pytest` kończy się od razu, jeszcze przed testami, długim błędem z tym komunikatem na końcu.
+
+**Przyczyna:** zainstalowane są jednocześnie `allure-pytest` i `allure-pytest-bdd`. Oba pluginy rejestrują tę samą
+opcję `--alluredir`.
+
+**Rozwiązanie:**
+
+```
+pip uninstall allure-pytest
+```
+
+Zostaje samo `allure-pytest-bdd`. Sprawdź też, że w `requirements.txt` nie ma linii `allure-pytest==...`.
+
+### 10.2. `'scoop' is not recognized as an internal or external command`
+
+**Przyczyna:** Scoop to osobny menedżer pakietów, którego nie masz zainstalowanego.
+
+**Rozwiązanie:** zainstaluj Allure CLI ręcznie (punkt 4) albo najpierw zainstaluj Scoop z PowerShella.
+
+### 10.3. `'allure' is not recognized as an internal or external command`
+
+**Przyczyny i rozwiązania:**
+
+1. Allure CLI nie jest zainstalowane, wykonaj punkt 4
+2. Katalog `bin` nie został dodany do `Path`, sprawdź zmienne środowiskowe
+3. **Nie zamknąłeś terminala/IDE po dodaniu do `Path`.** Stare okna nie widzą zmiany. Otwórz nowe i spróbuj ponownie
+
+### 10.4. `'java' is not recognized ...` albo Allure CLI nie startuje
+
+**Przyczyna:** brak Javy lub nie jest w `PATH`.
+
+**Rozwiązanie:** punkt 2. Po instalacji Javy otwórz nowy terminal.
+
+### 10.5. Żółta linia „Allure CLI not found - report not generated"
+
+To nie jest błąd testów. Oznacza tylko, że `allure` nie jest widoczne w `PATH`, więc `conftest.py` nie wygenerował
+raportu. Wyniki są w `allure-results`, więc nadal można otworzyć je wtyczką IDE (punkt 5) albo po naprawieniu `PATH`
+wykonać polecenie, które wypisała podpowiedź.
+
+### 10.6. Brak załączników w raporcie
+
+- Dla testów, które **przeszły**, załączników nie ma. To zamierzone (`retain-on-failure`, `only-on-failure`)
+- Jeśli test się nie powiódł, a załączników brak: sprawdź, czy linie z `--tracing`, `--video` i `--screenshot` są w
+  `addopts` i czy są **wcięte** (4 spacje)
+- Sprawdź, czy w `conftest.py` są hooki z sekcji `ALLURE REPORT`
+
+### 10.7. Raport nie odświeża się / widzę stare wyniki
+
+- Otwierasz stary katalog `allure-report` albo stary raport w przeglądarce. Odśwież stronę lub otwórz raport ponownie
+- Wtyczka IDE (`Serve`) buduje raport z aktualnych `allure-results`. Jeżeli wyniki są stare, uruchom `pytest` jeszcze raz
+
+## 11. Podsumowanie zmian w repo
+
+| Plik                | Zmiana                                                                                                            |
+|---------------------|-------------------------------------------------------------------------------------------------------------------|
+| `requirements.txt`  | `allure-pytest-bdd==2.16.2`, `allure-python-commons==2.16.2`, `attrs==26.1.0`                                     |
+| `pytest.ini`        | w `addopts`: `--alluredir`, `--clean-alluredir`, `--tracing`, `--video`, `--screenshot`                           |
+| `.gitignore`        | `allure-results`, `allure-report`, `test-results`                                                                 |
+| `tests/conftest.py` | nowe importy oraz sekcja `ALLURE REPORT` (załączniki, czyszczenie raportu, generowanie raportu)                   |
+
+Poza repo (na komputerze):
+
+| Element                            | Uwagi                                                 |
+|------------------------------------|-------------------------------------------------------|
+| Java 8+                            | tylko dla Allure CLI, sprawdzenie: `java -version`    |
+| Allure CLI                         | rozpakowane ręcznie, katalog `bin` dodany do `Path`   |
+| Wtyczka IDE „Allure" (opcjonalnie) | otwieranie raportu prawym klikiem na `allure-results` |
+
+## 12. Czego nie zrobiliśmy i co dalej
+
+- **Historia uruchomień (trendy):** celowo pominięta. Wymagałaby zachowywania katalogu historii między uruchomieniami.
+- **CI (np. GitHub Actions):** tam Allure CLI też wymaga Javy, trzeba ją doinstalować w kroku pipeline'u.
+- **Bez Javy:** istnieje Allure 3 oparte o Node.js (`npm install -g allure`), ale w momencie pisania notatek było
+  opisywane jako beta, a polecenia mogą się różnić od Allure 2. Alternatywa bez żadnych dodatkowych programów to
+  `pytest-html`, ale z uboższym raportem.
+- **Dodatkowe adnotacje Allure** (np. `@allure.feature`, linki do zgłoszeń błędów) można dodać później, jeśli raport
+  ma być bardziej rozbudowany.

@@ -1,6 +1,5 @@
 Lista rzeczy do zrobienia:
 
-– Dodać raport Playwright lub Allure
 – Zrobić osobny katalog z testami Playwright bez otoczki BDD
 – Zaktualizować główne README projektu
 – Dodać już projekt na Linkedin i do CV
