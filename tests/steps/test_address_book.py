@@ -33,7 +33,6 @@ VALID_ADDRESS = {
     "region": "California",
 }
 # Every field differs from VALID_ADDRESS (also country and region)
-# TODO: confirm that the store has the "Berlin" region for "Germany" (the region list is loaded per country)
 UPDATED_ADDRESS = {
     "firstname": "UpdatedAddress",
     "lastname": "TestCustomer",
