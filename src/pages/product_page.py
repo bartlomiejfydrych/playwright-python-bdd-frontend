@@ -129,7 +129,10 @@ class ProductPage(BasePage):
     # ----------
 
     def goto_product(self, product_id: int | str) -> None:
-        self.goto(self.PATH.format(product_id=product_id), wait_until="domcontentloaded")
+        # NOTE FOR ME: Czekamy na pełne załadowanie strony ("load"), a nie tylko "domcontentloaded". Skrypt obsługujący
+        # zakładki (np. Tags) ładuje się asynchronicznie. Klik w zakładkę przed nim działa jak zwykły link i przenosi
+        # na stronę główną ("https://automationteststore.com/#producttag").
+        self.goto(self.PATH.format(product_id=product_id))
 
     # ----------------
     # Dynamic locators
