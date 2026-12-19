@@ -9,6 +9,12 @@ from allure_commons.types import AttachmentType
 from playwright.sync_api import Page, Playwright, StorageState
 
 from src.api.auth import login_via_api
+from tests.allure_plain_reporter import PlainTestAllureReporter
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    # Plain tests (tests/plain_playwright) get their result in the Allure report, next to the BDD scenarios.
+    config.pluginmanager.register(PlainTestAllureReporter(config), "allure-plain-tests")
 
 
 @pytest.fixture(scope="session")
@@ -114,12 +120,6 @@ def pytest_runtest_setup(item: pytest.Item):
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_teardown(item: pytest.Item):
     yield
-    # NOTE FOR ME: `allure-pytest-bdd` tworzy wynik w Allure tylko dla scenariuszy BDD. Zwykły test (tests/plain_playwright)
-    # nie ma wyniku, do którego można dodać załącznik, więc `allure.attach` rzuciłby `KeyError: None` i zamienił każdy
-    # nieudany zwykły test w dodatkowy ERROR w teardown. Pliki z błędem (trace, wideo, screenshot) i tak zostają
-    # w katalogu `test-results`, tylko nie trafiają do raportu Allure.
-    if not hasattr(getattr(item, "obj", None), "__scenario__"):
-        return
     # NOTE FOR ME: Dopiero po teardownie pliki istnieją, bo Playwright zapisuje trace/wideo/screenshot przy zamykaniu
     # kontekstu. Allure zamyka wynik testu jeszcze później, więc załączniki można tu bezpiecznie dodać.
     # Dla testów, które przeszły, nic się nie pojawia (`retain-on-failure` / `only-on-failure`).
