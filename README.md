@@ -11,11 +11,13 @@
 Welcome to my repository, recruiters.  
 Feel free to review its contents at your convenience.  
 I'm a **software tester** and I created this repository to learn how to write **Frontend/UI tests** using `Python`
-and the `Playwright` framework using the `BDD` (Behavior-driven development) methodology by using `pytest-bdd`.
+and the `Playwright` framework using the `BDD` (Behavior-driven development) methodology by using `pytest-bdd`.  
+Additionally, I also rewrote these tests as standard Playwright tests.
 
 ### 📦About repository
 
 - This repository contains **Frontend/UI tests** using `Python`, `Playwright` and `pytest-bdd`
+- Tests in BDD and standard format
 - Here are tests of a website called [**Automation Test Store**](https://automationteststore.com/),
   which simulates an online store with its behavior
 - A list of things I learned are in the later sections of this document.
@@ -42,9 +44,14 @@ I know I could do more, but I also don't want to stay on this project too long b
 
 ### Summary
 
-| Tests type | Quantity | Average execution time |
-|------------|----------|------------------------|
-| UI         | ???      | ??.??s                 |
+| Tests type             | Quantity        | Average execution time |
+|------------------------|-----------------|------------------------|
+| Functional UI BDD      | 146 + 4 ignored | 6 min 41 sec           |
+| Visual UI BDD          | 43              | 2 min 34 sec           |
+| Functional UI Standard | 146 + 4 ignored | 3 min 44 sec           |
+| Visual UI Standard     | 43              | 1 min 8 sec            |
+
+As can be seen, standard tests without a BDD layer are nearly twice as fast.
 
 ### Details (tests structure) 🔴TODO
 
