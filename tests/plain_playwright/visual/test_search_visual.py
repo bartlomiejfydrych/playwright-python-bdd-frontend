@@ -6,7 +6,7 @@ from src.pages.home_page import HomePage
 from src.pages.search_results_page import SearchResultsPage
 # NOTE FOR ME: Fixture'y z `test_search.py` (wersja plain) importujemy, bo fixture z innego modułu testowego
 # nie jest widoczny bez importu. `home_page` to odpowiednik `Background: Given the user opens the home page`.
-from tests.plain_playwright.test_search import (  # noqa: F401
+from tests.plain_playwright.functional.test_search import (  # noqa: F401
     home_page,
     search_results_page,
 )

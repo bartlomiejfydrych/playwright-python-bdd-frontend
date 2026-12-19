@@ -7,7 +7,7 @@ from src.pages.contact_us_page import ContactUsPage
 # testowego nie jest widoczny bez importu. Ten fixture sam otwiera stronę Contact Us (jako zalogowany klient)
 # i sprawdza, że się załadowała, więc kroku "Given" nie trzeba tu powtarzać. `valid_enquiry` celowo NIE jest
 # importowany, bo zamiast niego używamy stałych danych (patrz TEST DATA).
-from tests.plain_playwright.test_contact_us import contact_us_page  # noqa: F401
+from tests.plain_playwright.functional.test_contact_us import contact_us_page  # noqa: F401
 
 # NOTE FOR ME: Odpowiednik `tests/features/visual/contact_us_visual.feature` + `tests/steps/visual/
 # test_contact_us_visual.py` bez BDD. Nazwa pliku i nazwy funkcji są takie same jak w BDD, więc wzorce

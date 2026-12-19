@@ -1,13 +1,12 @@
-from pathlib import Path
-
 import pytest
 from playwright.sync_api import Page
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from src.pages.home_page import HomePage
 from src.pages.product_page import ProductPage
+from tests.conftest import FEATURES_DIR
 
-scenarios(str(Path(__file__).resolve().parents[1] / "features" / "review.feature"))
+scenarios(str(FEATURES_DIR / "review.feature"))
 
 
 # ==========================================================================================================

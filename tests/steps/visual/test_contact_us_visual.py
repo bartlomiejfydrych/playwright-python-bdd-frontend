@@ -9,7 +9,7 @@ from src.pages.contact_us_page import ContactUsPage
 # zdefiniować w tym pliku od nowa, bo pytest-bdd rejestruje krok w module, w którym stoi dekorator, a zaimportowana
 # funkcja kroku nie jest widoczna jako krok. `valid_enquiry` celowo NIE jest importowany, bo niżej mamy jego wersję
 # ze stałymi danymi (patrz TEST DATA).
-from tests.steps.test_contact_us import contact_us_page  # noqa: F401
+from tests.steps.functional.test_contact_us import contact_us_page  # noqa: F401
 
 scenarios(str(Path(__file__).resolve().parents[2] / "features" / "visual" / "contact_us_visual.feature"))
 

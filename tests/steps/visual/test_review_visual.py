@@ -6,7 +6,7 @@ from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 from src.pages.product_page import ProductPage
 # NOTE FOR ME: Fixture z test_review.py importujemy, bo w pytest-bdd fixture z innego modułu nie jest widoczny.
 # Kroki (Given/When/Then) definiujemy tu od nowa, bo kroki z innego modułu też nie są widoczne.
-from tests.steps.test_review import product_page  # noqa: F401
+from tests.steps.functional.test_review import product_page  # noqa: F401
 
 scenarios(str(Path(__file__).resolve().parents[2] / "features" / "visual" / "review_visual.feature"))
 

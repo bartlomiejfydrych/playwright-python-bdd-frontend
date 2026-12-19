@@ -1,6 +1,5 @@
 import warnings
 from collections.abc import Iterator
-from pathlib import Path
 
 import pytest
 from playwright.sync_api import Page
@@ -11,8 +10,9 @@ from src.pages.account.account_my_wish_list_page import AccountMyWishListPage
 from src.pages.cart_page import CartPage
 from src.pages.home_page import HomePage
 from src.pages.product_page import ProductPage
+from tests.conftest import FEATURES_DIR
 
-scenarios(str(Path(__file__).resolve().parents[1] / "features" / "wishlist.feature"))
+scenarios(str(FEATURES_DIR / "wishlist.feature"))
 
 
 # ==========================================================================================================

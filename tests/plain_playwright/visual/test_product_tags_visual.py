@@ -6,7 +6,7 @@ from src.pages.product_page import ProductPage
 from src.pages.search_results_page import SearchResultsPage
 # NOTE FOR ME: Fixture'y z `test_product_tags.py` (wersja plain) importujemy, bo fixture z innego modułu testowego
 # nie jest widoczny bez importu. Importowane działają tak samo jak własne.
-from tests.plain_playwright.test_product_tags import (  # noqa: F401
+from tests.plain_playwright.functional.test_product_tags import (  # noqa: F401
     product_page,
     search_results_page,
 )

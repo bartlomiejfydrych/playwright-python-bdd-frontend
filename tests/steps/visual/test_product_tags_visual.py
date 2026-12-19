@@ -7,7 +7,7 @@ from src.pages.product_page import ProductPage
 from src.pages.search_results_page import SearchResultsPage
 # NOTE FOR ME: Fixture z test_product_tags.py importujemy, bo w pytest-bdd fixture z innego modułu nie jest widoczny.
 # Kroki (Given/When/Then) definiujemy tu od nowa, bo kroki z innego modułu też nie są widoczne.
-from tests.steps.test_product_tags import (  # noqa: F401
+from tests.steps.functional.test_product_tags import (  # noqa: F401
     product_page,
     search_results_page,
 )

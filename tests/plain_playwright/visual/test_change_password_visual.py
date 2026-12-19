@@ -5,7 +5,7 @@ from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 from src.pages.account.account_change_password_page import AccountChangePasswordPage
 # NOTE FOR ME: Fixture z `test_change_password.py` (wersja plain) importujemy, bo fixture z innego modułu testowego
 # nie jest widoczny bez importu. Importowany fixture działa tak samo jak własny.
-from tests.plain_playwright.test_change_password import change_password_page  # noqa: F401
+from tests.plain_playwright.functional.test_change_password import change_password_page  # noqa: F401
 
 
 # NOTE FOR ME: Odpowiednik `tests/features/visual/change_password_visual.feature` + `tests/steps/visual/

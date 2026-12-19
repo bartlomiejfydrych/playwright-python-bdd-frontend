@@ -2,7 +2,6 @@ import dataclasses
 import uuid
 import warnings
 from collections.abc import Iterator
-from pathlib import Path
 
 import pytest
 from playwright.sync_api import Error as PlaywrightError
@@ -12,8 +11,9 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from src.pages.account.account_dashboard_page import AccountDashboardPage
 from src.pages.account.account_manage_address_book_edit_address_page import AccountManageAddressBookEditAddressPage
 from src.pages.account.account_manage_address_book_page import AccountManageAddressBookPage
+from tests.conftest import FEATURES_DIR
 
-scenarios(str(Path(__file__).resolve().parents[1] / "features" / "address_book.feature"))
+scenarios(str(FEATURES_DIR / "address_book.feature"))
 
 # ==========================================================================================================
 # region TEST DATA

@@ -7,7 +7,7 @@ from src.pages.account.account_edit_account_details_page import AccountEditAccou
 # z innego modułu testowego nie jest widoczny bez importu. Fixture'y `original_account_details`,
 # `new_account_details` i `restore_account_details` celowo NIE są importowane: te testy niczego nie zapisują,
 # więc nie potrzebują sprzątania.
-from tests.plain_playwright.test_edit_account_details import account_edit_page  # noqa: F401
+from tests.plain_playwright.functional.test_edit_account_details import account_edit_page  # noqa: F401
 
 # NOTE FOR ME: Odpowiednik `tests/features/visual/edit_account_details_visual.feature` + `tests/steps/visual/
 # test_edit_account_details_visual.py` bez BDD. Nazwa pliku i nazwy funkcji są takie same jak w BDD, więc wzorce

@@ -6,7 +6,7 @@ from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 from src.pages.account.account_change_password_page import AccountChangePasswordPage
 # NOTE FOR ME: Fixture z test_change_password.py importujemy, bo w pytest-bdd fixture z innego modułu nie jest widoczny.
 # Importowane fixture działają tak samo jak własne.
-from tests.steps.test_change_password import change_password_page  # noqa: F401
+from tests.steps.functional.test_change_password import change_password_page  # noqa: F401
 
 scenarios(str(Path(__file__).resolve().parents[2] / "features" / "visual" / "change_password_visual.feature"))
 

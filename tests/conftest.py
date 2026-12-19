@@ -12,6 +12,8 @@ from src.api.auth import login_via_api
 from tests.allure_plain_reporter import PlainTestAllureReporter
 
 
+FEATURES_DIR = Path(__file__).resolve().parent / "features"
+
 def pytest_configure(config: pytest.Config) -> None:
     # Plain tests (tests/plain_playwright) get their result in the Allure report, next to the BDD scenarios.
     config.pluginmanager.register(PlainTestAllureReporter(config), "allure-plain-tests")

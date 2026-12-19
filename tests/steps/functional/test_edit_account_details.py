@@ -1,7 +1,6 @@
 import time
 import warnings
 from collections.abc import Iterator
-from pathlib import Path
 
 import pytest
 from playwright.sync_api import Page
@@ -17,8 +16,9 @@ from src.configuration.config import (
 )
 from src.pages.account.account_dashboard_page import AccountDashboardPage
 from src.pages.account.account_edit_account_details_page import AccountEditAccountDetailsPage
+from tests.conftest import FEATURES_DIR
 
-scenarios(str(Path(__file__).resolve().parents[1] / "features" / "edit_account_details.feature"))
+scenarios(str(FEATURES_DIR / "edit_account_details.feature"))
 
 LONG_VALUE = "a" * 33
 

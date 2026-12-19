@@ -9,7 +9,7 @@ from src.pages.logout_page import LogoutPage
 # widoczny bez importu. Ważne: `own_session_page` ma własną sesję i po teście odświeża współdzieloną (auth_session).
 # Dzięki temu wylogowanie w testach wizualnych nie wylogowuje kolejnych testów. NIE używamy `logged_in_page`.
 # `opened_account_dashboard` to odpowiednik kroku "Given the customer is logged in and is on the Account Dashboard".
-from tests.plain_playwright.test_logout import (  # noqa: F401
+from tests.plain_playwright.functional.test_logout import (  # noqa: F401
     account_dashboard_page,
     home_page,
     logout_page,

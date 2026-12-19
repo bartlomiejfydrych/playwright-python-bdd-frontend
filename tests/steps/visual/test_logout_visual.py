@@ -10,7 +10,7 @@ from src.pages.logout_page import LogoutPage
 # Ważne: `own_session_page` ma własną sesję i po teście odświeża współdzieloną (auth_session). Dzięki temu
 # wylogowanie w testach wizualnych nie wylogowuje kolejnych testów. NIE używamy `logged_in_page`.
 # Kroki (Given/When) definiujemy tu od nowa, bo kroki z innego modułu też nie są widoczne.
-from tests.steps.test_logout import (  # noqa: F401
+from tests.steps.functional.test_logout import (  # noqa: F401
     account_dashboard_page,
     home_page,
     logout_page,

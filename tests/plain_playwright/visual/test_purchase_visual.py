@@ -14,7 +14,7 @@ from src.pages.order_success_page import OrderSuccessPage
 from src.pages.product_page import ProductPage
 # NOTE FOR ME: Fixture'y (i helper `open_featured_product`) z `test_purchase.py` (wersja plain) importujemy, bo fixture
 # z innego modułu testowego nie jest widoczny bez importu. Importowane działają tak samo jak własne.
-from tests.plain_playwright.test_purchase import (  # noqa: F401
+from tests.plain_playwright.functional.test_purchase import (  # noqa: F401
     cart_page,
     checkout_confirmation_page,
     home_page,

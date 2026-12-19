@@ -5,7 +5,7 @@ from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 from src.pages.product_page import ProductPage
 # NOTE FOR ME: Fixture `product_page` z `test_review.py` (wersja plain) importujemy, bo fixture z innego modułu
 # testowego nie jest widoczny bez importu. Importowany działa tak samo jak własny.
-from tests.plain_playwright.test_review import product_page  # noqa: F401
+from tests.plain_playwright.functional.test_review import product_page  # noqa: F401
 
 # NOTE FOR ME: Odpowiednik `tests/features/visual/review_visual.feature` + `tests/steps/visual/test_review_visual.py`
 # bez BDD. Nazwa pliku i nazwy funkcji są takie same jak w BDD, więc wzorce (baseline'y) w

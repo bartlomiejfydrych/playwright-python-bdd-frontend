@@ -8,8 +8,9 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from src.configuration import config
 from src.pages.account.account_success_page import AccountSuccessPage
 from src.pages.register_page import RegisterPage
+from tests.conftest import FEATURES_DIR
 
-scenarios("../features/register.feature")
+scenarios(str(FEATURES_DIR / "register.feature"))
 
 fake = Faker("en_GB")
 

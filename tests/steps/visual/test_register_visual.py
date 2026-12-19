@@ -10,7 +10,7 @@ from src.pages.register_page import RegisterPage
 # zdefiniować w tym pliku od nowa, bo pytest-bdd rejestruje krok w module, w którym stoi dekorator, a zaimportowana
 # funkcja kroku nie jest widoczna jako krok. `valid_user` celowo NIE jest importowany, bo niżej mamy dane stałe
 # (patrz TEST DATA).
-from tests.steps.test_register import register_page  # noqa: F401
+from tests.steps.functional.test_register import register_page  # noqa: F401
 
 scenarios(str(Path(__file__).resolve().parents[2] / "features" / "visual" / "register_visual.feature"))
 

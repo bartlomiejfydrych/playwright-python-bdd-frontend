@@ -1,5 +1,4 @@
 from collections.abc import Iterator
-from pathlib import Path
 
 import pytest
 from playwright.sync_api import Page, Playwright
@@ -13,8 +12,9 @@ from src.pages.home_page import HomePage
 from src.pages.login_page import LoginPage
 from src.pages.logout_page import LogoutPage
 from src.pages.product_page import ProductPage
+from tests.conftest import FEATURES_DIR
 
-scenarios(str(Path(__file__).resolve().parents[1] / "features" / "logout.feature"))
+scenarios(str(FEATURES_DIR / "logout.feature"))
 
 # Ways of logging out: label used in the feature file ➤ action on the (logged-in) Account Dashboard
 LOGOUT_METHODS = {

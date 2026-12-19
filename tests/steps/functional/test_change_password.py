@@ -1,7 +1,6 @@
 import secrets
 import warnings
 from collections.abc import Iterator
-from pathlib import Path
 
 import pytest
 from playwright.sync_api import Playwright, Page
@@ -11,8 +10,9 @@ from src.api.auth import login_via_api
 from src.configuration.config import get_account_password
 from src.pages.account.account_change_password_page import AccountChangePasswordPage
 from src.pages.account.account_dashboard_page import AccountDashboardPage
+from tests.conftest import FEATURES_DIR
 
-scenarios(str(Path(__file__).resolve().parents[1] / "features" / "change_password.feature"))
+scenarios(str(FEATURES_DIR / "change_password.feature"))
 
 # NOTE FOR ME: Znaczniki __X__ zamieniamy na prawdziwe wartości (pusta wartość w Examples nie przejdzie
 # przez parsers.parse("{value}"), a hasło z .env nie może leżeć w pliku .feature).

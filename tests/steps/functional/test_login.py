@@ -1,5 +1,4 @@
 import re
-from pathlib import Path
 
 import pytest
 from playwright.sync_api import Dialog, Page, expect
@@ -7,8 +6,9 @@ from pytest_bdd import given, parsers, scenarios, then, when
 
 from src.configuration.config import get_account_login_name, get_account_password
 from src.pages.login_page import LoginPage
+from tests.conftest import FEATURES_DIR
 
-scenarios(str(Path(__file__).resolve().parents[1] / "features" / "login.feature"))
+scenarios(str(FEATURES_DIR / "login.feature"))
 
 # ==========================================================================================================
 # region HELPERS & FIXTURES

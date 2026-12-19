@@ -8,7 +8,7 @@ from src.pages.account.account_edit_account_details_page import AccountEditAccou
 # widoczny. Kroki (given/when/then) trzeba zdefiniować tu od nowa. Fixtures `original_account_details`,
 # `new_account_details` i `restore_account_details` celowo NIE są importowane: te testy niczego nie zapisują,
 # więc nie potrzebują sprzątania.
-from tests.steps.test_edit_account_details import account_edit_page  # noqa: F401
+from tests.steps.functional.test_edit_account_details import account_edit_page  # noqa: F401
 
 scenarios(str(Path(__file__).resolve().parents[2] / "features" / "visual" / "edit_account_details_visual.feature"))
 

@@ -6,7 +6,7 @@ from src.pages.account.account_success_page import AccountSuccessPage
 from src.pages.register_page import RegisterPage
 # NOTE FOR ME: Z `test_register.py` (wersja plain) importujemy fixture `register_page` (otwiera stronę rejestracji)
 # i helper `fill_required_fields`. `valid_user` celowo NIE jest importowany, bo niżej mamy dane stałe (patrz TEST DATA).
-from tests.plain_playwright.test_register import (  # noqa: F401
+from tests.plain_playwright.functional.test_register import (  # noqa: F401
     fill_required_fields,
     register_page,
 )

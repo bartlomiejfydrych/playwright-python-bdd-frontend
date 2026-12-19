@@ -8,7 +8,7 @@ from src.pages.home_page import HomePage
 from src.pages.search_results_page import SearchResultsPage
 # NOTE FOR ME: Fixture z test_search.py importujemy, bo w pytest-bdd fixture z innego modułu nie jest widoczny.
 # Kroki (Given/When/Then) definiujemy tu od nowa, bo kroki z innego modułu też nie są widoczne.
-from tests.steps.test_search import search_results_page  # noqa: F401
+from tests.steps.functional.test_search import search_results_page  # noqa: F401
 
 scenarios(str(Path(__file__).resolve().parents[2] / "features" / "visual" / "search_visual.feature"))
 

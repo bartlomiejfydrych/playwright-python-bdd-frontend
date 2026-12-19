@@ -8,7 +8,7 @@ from src.pages.home_page import HomePage
 from src.pages.product_page import ProductPage
 # NOTE FOR ME: Fixture'y z `test_wishlist.py` (wersja plain) importujemy, bo fixture z innego modułu testowego
 # nie jest widoczny bez importu. `wish_list_and_cart_cleanup` sprząta wishlistę i koszyk po teście (też po błędzie).
-from tests.plain_playwright.test_wishlist import (  # noqa: F401
+from tests.plain_playwright.functional.test_wishlist import (  # noqa: F401
     account_page,
     cart_page,
     home_page,

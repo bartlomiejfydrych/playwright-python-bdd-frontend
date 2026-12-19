@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 from playwright.sync_api import Error as PlaywrightError
-from pytest_bdd import given, parsers, scenarios, then, when
+from pytest_bdd import given, scenarios, then, when
 from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 
 from src.pages.cart_page import CartPage
@@ -14,7 +14,7 @@ from src.pages.order_success_page import OrderSuccessPage
 from src.pages.product_page import ProductPage
 # NOTE FOR ME: Fixtures z test_purchase.py importujemy, bo w pytest-bdd fixture z innego modułu nie jest widoczny.
 # Kroki (Given/When/Then) definiujemy tu od nowa, bo kroki z innego modułu też nie są widoczne.
-from tests.steps.test_purchase import (  # noqa: F401
+from tests.steps.functional.test_purchase import (  # noqa: F401
     _table_rows,
     cart_page,
     checkout_confirmation_page,

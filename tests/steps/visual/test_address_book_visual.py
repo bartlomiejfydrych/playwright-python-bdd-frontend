@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import Page
 from pytest_bdd import given, scenarios, then, when
 from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 
@@ -11,7 +10,7 @@ from src.pages.account.account_manage_address_book_page import AccountManageAddr
 # NOTE FOR ME: Fixtures z test_address_book.py importujemy, bo w pytest-bdd fixture z innego modułu nie jest widoczny.
 # Importowane fixture działają tak samo jak własne. `temporary_address_marker` celowo NIE jest importowany,
 # bo niżej mamy jego wersję ze stałą wartością (patrz TEST DATA).
-from tests.steps.test_address_book import (  # noqa: F401
+from tests.steps.functional.test_address_book import (  # noqa: F401
     VALID_ADDRESS,
     address_book_page,
     address_book_state,

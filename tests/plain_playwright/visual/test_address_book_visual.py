@@ -10,7 +10,7 @@ from src.pages.account.account_manage_address_book_page import AccountManageAddr
 # modułu testowego nie jest widoczny bez importu (importowane działają tak samo jak własne). `temporary_address_marker`
 # celowo NIE jest importowany, bo niżej mamy jego wersję ze stałą wartością (patrz TEST DATA). `address_cleanup`
 # korzysta z fixture'a o tej nazwie, więc automatycznie dostaje wersję ze stałą wartością.
-from tests.plain_playwright.test_address_book import (  # noqa: F401
+from tests.plain_playwright.functional.test_address_book import (  # noqa: F401
     VALID_ADDRESS,
     account_dashboard_page,
     add_address,

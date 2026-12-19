@@ -10,8 +10,8 @@ from src.pages.product_page import ProductPage
 # NOTE FOR ME: Fixtures z test_wishlist.py i test_purchase.py importujemy, bo w pytest-bdd fixture z innego modułu
 # nie jest widoczny. `selected_wishlist_products` sprząta wishlistę i koszyk po teście (też po błędzie).
 # Kroki (Given/When/Then) definiujemy tu od nowa, bo kroki z innego modułu też nie są widoczne.
-from tests.steps.test_purchase import _table_rows  # noqa: F401
-from tests.steps.test_wishlist import (  # noqa: F401
+from tests.steps.functional.test_purchase import _table_rows  # noqa: F401
+from tests.steps.functional.test_wishlist import (  # noqa: F401
     account_page,
     cart_page,
     home_page,
