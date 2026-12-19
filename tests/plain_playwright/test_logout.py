@@ -1,6 +1,7 @@
 from collections.abc import Callable, Iterator
 from typing import NamedTuple
 
+import allure
 import pytest
 from playwright.sync_api import Page, Playwright
 
@@ -155,26 +156,26 @@ def test_log_out_using_every_available_method(
         home_page: HomePage,
         method: str,
 ) -> None:
-    # When: the customer logs out using the given method
-    LOGOUT_METHODS[method](opened_account_dashboard)
+    with allure.step("When: the customer logs out using the given method"):
+        LOGOUT_METHODS[method](opened_account_dashboard)
 
-    # Then: the Account Logout page is displayed with the confirmation messages
-    logout_page.expect_logout_confirmed()
+    with allure.step("Then: the Account Logout page is displayed with the confirmation messages"):
+        logout_page.expect_logout_confirmed()
 
-    # When: the customer clicks Continue on the Account Logout page
-    logout_page.click_continue()
+    with allure.step("When: the customer clicks Continue on the Account Logout page"):
+        logout_page.click_continue()
 
-    # Then: the home page is displayed in the logged-out state (Continue leads to the store root)
-    home_page.expect_root_url()
-    home_page.expect_loaded()
-    home_page.expect_logged_out()
+    with allure.step("Then: the home page is displayed in the logged-out state (Continue leads to the store root)"):
+        home_page.expect_root_url()
+        home_page.expect_loaded()
+        home_page.expect_logged_out()
 
-    # When: the customer hovers over the ACCOUNT menu
-    home_page.hover_account_menu()
+    with allure.step("When: the customer hovers over the ACCOUNT menu"):
+        home_page.hover_account_menu()
 
-    # Then: the LOGIN option is displayed and the LOGOUT option is not
-    home_page.expect_login_link_visible()
-    home_page.expect_logout_link_absent()
+    with allure.step("Then: the LOGIN option is displayed and the LOGOUT option is not"):
+        home_page.expect_login_link_visible()
+        home_page.expect_logout_link_absent()
 
 
 @pytest.mark.logout
@@ -189,47 +190,47 @@ def test_basket_contents_are_restored_after_logging_out_and_logging_back_in(
         logout_page: LogoutPage,
         login_page: LoginPage,
 ) -> None:
-    # Given: the customer is logged in and has an empty basket
-    home_page.open()
-    home_page.expect_loaded()
-    home_page.expect_logged_in()
-    # A basket left over from a previous run would break the checks below
-    cart_page.open()
-    if cart_page.cart_rows.count():
-        cart_page.remove_all_products()
-    cart_page.expect_empty_cart()
-
-    # When: the customer adds the featured products to the basket
-    for row in BASKET_PRODUCTS:
+    with allure.step("Given: the customer is logged in and has an empty basket"):
         home_page.open()
         home_page.expect_loaded()
-        home_page.open_product("featured", row.product)
-        product_page.expect_product_name(row.product)
-        product_page.add_to_cart(row.quantity)
+        home_page.expect_logged_in()
+        # A basket left over from a previous run would break the checks below
+        cart_page.open()
+        if cart_page.cart_rows.count():
+            cart_page.remove_all_products()
+        cart_page.expect_empty_cart()
+
+    with allure.step("When: the customer adds the featured products to the basket"):
+        for row in BASKET_PRODUCTS:
+            home_page.open()
+            home_page.expect_loaded()
+            home_page.open_product("featured", row.product)
+            product_page.expect_product_name(row.product)
+            product_page.add_to_cart(row.quantity)
+            cart_page.expect_loaded()
+
+    with allure.step("Then: the basket contains these products"):
+        expect_basket_contains(cart_page, BASKET_PRODUCTS)
+
+    with allure.step("When: the customer logs out using the ACCOUNT menu"):
+        LOGOUT_METHODS["ACCOUNT menu: LOGOUT"](account_dashboard_page)
+
+    with allure.step("Then: the Account Logout page is displayed with the confirmation messages"):
+        logout_page.expect_logout_confirmed()
+
+    with allure.step("When: the customer logs in again with the configured credentials"):
+        login_page.open()
+        login_page.login(get_account_login_name(), get_account_password())
+
+    with allure.step("Then: the customer is logged in"):
+        login_page.expect_logged_in()
+
+    with allure.step("When: the customer opens the basket"):
+        cart_page.click_cart()
         cart_page.expect_loaded()
 
-    # Then: the basket contains these products
-    expect_basket_contains(cart_page, BASKET_PRODUCTS)
-
-    # When: the customer logs out using the ACCOUNT menu
-    LOGOUT_METHODS["ACCOUNT menu: LOGOUT"](account_dashboard_page)
-
-    # Then: the Account Logout page is displayed with the confirmation messages
-    logout_page.expect_logout_confirmed()
-
-    # When: the customer logs in again with the configured credentials
-    login_page.open()
-    login_page.login(get_account_login_name(), get_account_password())
-
-    # Then: the customer is logged in
-    login_page.expect_logged_in()
-
-    # When: the customer opens the basket
-    cart_page.click_cart()
-    cart_page.expect_loaded()
-
-    # Then: the basket contains the same products
-    expect_basket_contains(cart_page, BASKET_PRODUCTS)
+    with allure.step("Then: the basket contains the same products"):
+        expect_basket_contains(cart_page, BASKET_PRODUCTS)
 
 
 # endregion
@@ -246,17 +247,17 @@ def test_account_pages_are_not_accessible_after_logging_out(
         logout_page: LogoutPage,
         login_page: LoginPage,
 ) -> None:
-    # When: the customer logs out using the Account Dashboard side menu
-    LOGOUT_METHODS["Account Dashboard side menu: Logoff"](opened_account_dashboard)
+    with allure.step("When: the customer logs out using the Account Dashboard side menu"):
+        LOGOUT_METHODS["Account Dashboard side menu: Logoff"](opened_account_dashboard)
 
-    # Then: the Account Logout page is displayed with the confirmation messages
-    logout_page.expect_logout_confirmed()
+    with allure.step("Then: the Account Logout page is displayed with the confirmation messages"):
+        logout_page.expect_logout_confirmed()
 
-    # When: the customer opens the Account Dashboard directly
-    opened_account_dashboard.open()
+    with allure.step("When: the customer opens the Account Dashboard directly"):
+        opened_account_dashboard.open()
 
-    # Then: the Login page is displayed
-    login_page.expect_loaded()
+    with allure.step("Then: the Login page is displayed"):
+        login_page.expect_loaded()
 
 
 @pytest.mark.logout
@@ -266,18 +267,18 @@ def test_browser_back_button_does_not_bring_back_the_account_after_logging_out(
         logout_page: LogoutPage,
         login_page: LoginPage,
 ) -> None:
-    # When: the customer logs out using the Account Dashboard side menu
-    LOGOUT_METHODS["Account Dashboard side menu: Logoff"](opened_account_dashboard)
+    with allure.step("When: the customer logs out using the Account Dashboard side menu"):
+        LOGOUT_METHODS["Account Dashboard side menu: Logoff"](opened_account_dashboard)
 
-    # Then: the Account Logout page is displayed with the confirmation messages
-    logout_page.expect_logout_confirmed()
+    with allure.step("Then: the Account Logout page is displayed with the confirmation messages"):
+        logout_page.expect_logout_confirmed()
 
-    # When: the customer goes back in the browser
-    logout_page.go_back()
+    with allure.step("When: the customer goes back in the browser"):
+        logout_page.go_back()
 
-    # Then: the Login page is displayed and the customer is not logged in
-    login_page.expect_loaded()
-    login_page.expect_logged_out()
+    with allure.step("Then: the Login page is displayed and the customer is not logged in"):
+        login_page.expect_loaded()
+        login_page.expect_logged_out()
 
 # endregion
 # ==========================================================================================================

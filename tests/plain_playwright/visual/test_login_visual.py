@@ -1,3 +1,4 @@
+import allure
 import pytest
 from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 
@@ -32,21 +33,21 @@ FIXED_WRONG_PASSWORD = "wrong_password"
 
 @pytest.mark.visual
 def test_the_login_page_looks_as_expected(login_page: LoginPage, assert_snapshot: AssertSnapshot) -> None:
-    # Then: the returning customer section matches the visual snapshot
-    login_page.expect_returning_customer_matches_snapshot(assert_snapshot, "login_returning_customer")
-    # And: the new customer section matches the visual snapshot
-    login_page.expect_new_customer_matches_snapshot(assert_snapshot, "login_new_customer")
+    with allure.step("Then: the returning customer section matches the visual snapshot"):
+        login_page.expect_returning_customer_matches_snapshot(assert_snapshot, "login_returning_customer")
+    with allure.step("And: the new customer section matches the visual snapshot"):
+        login_page.expect_new_customer_matches_snapshot(assert_snapshot, "login_new_customer")
 
 
 @pytest.mark.visual
 def test_the_login_error_looks_as_expected(login_page: LoginPage, assert_snapshot: AssertSnapshot) -> None:
-    # When: the user submits the fixed wrong credentials
-    login_page.login(FIXED_WRONG_LOGIN_NAME, FIXED_WRONG_PASSWORD)
+    with allure.step("When: the user submits the fixed wrong credentials"):
+        login_page.login(FIXED_WRONG_LOGIN_NAME, FIXED_WRONG_PASSWORD)
 
-    # Then: the login error alert matches the visual snapshot
-    login_page.expect_error_alert_matches_snapshot(assert_snapshot, "login_error_alert")
-    # And: the returning customer section with the login error matches the visual snapshot
-    login_page.expect_returning_customer_matches_snapshot(assert_snapshot, "login_returning_customer_error")
+    with allure.step("Then: the login error alert matches the visual snapshot"):
+        login_page.expect_error_alert_matches_snapshot(assert_snapshot, "login_error_alert")
+    with allure.step("And: the returning customer section with the login error matches the visual snapshot"):
+        login_page.expect_returning_customer_matches_snapshot(assert_snapshot, "login_returning_customer_error")
 
 # endregion
 # ==========================================================================================================

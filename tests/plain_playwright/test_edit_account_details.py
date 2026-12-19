@@ -2,6 +2,7 @@ import time
 import warnings
 from collections.abc import Iterator
 
+import allure
 import pytest
 from playwright.sync_api import Page
 
@@ -134,17 +135,17 @@ def expect_details_rejected(
         field: str,
 ) -> None:
     """Shared "Then" steps of all the validation tests."""
-    # Then: the form displays a validation error for the field
-    account_edit_page.expect_field_validation_error(field)
-    # And: the form stays open with an error alert
-    account_edit_page.expect_loaded()
-    account_edit_page.expect_error_alert()
-    # And: the account details were not saved
-    # NOTE FOR ME: Otwieramy formularz od nowa (z serwera), bo po błędzie strona potrafi pokazać wpisane,
-    # niezapisane wartości. Jeśli ten krok pada, sprawdź czy poprzednie sprzątanie nie zostawiło brudnych danych.
-    account_edit_page.open()
-    account_edit_page.expect_loaded()
-    account_edit_page.expect_field_values(original_account_details)
+    with allure.step("Then: the form displays a validation error for the field"):
+        account_edit_page.expect_field_validation_error(field)
+    with allure.step("And: the form stays open with an error alert"):
+        account_edit_page.expect_loaded()
+        account_edit_page.expect_error_alert()
+    with allure.step("And: the account details were not saved"):
+        # NOTE FOR ME: Otwieramy formularz od nowa (z serwera), bo po błędzie strona potrafi pokazać wpisane,
+        # niezapisane wartości. Jeśli ten krok pada, sprawdź czy poprzednie sprzątanie nie zostawiło brudnych danych.
+        account_edit_page.open()
+        account_edit_page.expect_loaded()
+        account_edit_page.expect_field_values(original_account_details)
 
 
 # endregion
@@ -163,34 +164,34 @@ def test_update_all_editable_account_details_and_restore_the_original_data(
         account_edit_page: AccountEditAccountDetailsPage,
         new_account_details: dict[str, str],
 ) -> None:
-    # Given: the customer is logged in and opens Edit account details from the account dashboard
-    account_dashboard_page.open()
-    account_dashboard_page.expect_loaded()
-    account_dashboard_page.click_quick_link("Edit account details")
-    account_edit_page.expect_loaded()
+    with allure.step("Given: the customer is logged in and opens Edit account details from the account dashboard"):
+        account_dashboard_page.open()
+        account_dashboard_page.expect_loaded()
+        account_dashboard_page.click_quick_link("Edit account details")
+        account_edit_page.expect_loaded()
 
-    # When: the customer changes all editable account details to new values and submits the form
-    account_edit_page.fill_form(
-        first_name=new_account_details["firstname"],
-        last_name=new_account_details["lastname"],
-        email=new_account_details["email"],
-        telephone=new_account_details["telephone"],
-        fax=new_account_details["fax"],
-    )
-    account_edit_page.click_continue()
+    with allure.step("When: the customer changes all editable account details to new values and submits the form"):
+        account_edit_page.fill_form(
+            first_name=new_account_details["firstname"],
+            last_name=new_account_details["lastname"],
+            email=new_account_details["email"],
+            telephone=new_account_details["telephone"],
+            fax=new_account_details["fax"],
+        )
+        account_edit_page.click_continue()
 
-    # Then: the account dashboard confirms the account was successfully updated
-    account_dashboard_page.expect_loaded()
-    account_dashboard_page.expect_account_updated_alert()
+    with allure.step("Then: the account dashboard confirms the account was successfully updated"):
+        account_dashboard_page.expect_loaded()
+        account_dashboard_page.expect_account_updated_alert()
 
-    # When: the customer opens Edit account details again
-    account_dashboard_page.click_quick_link("Edit account details")
-    account_edit_page.expect_loaded()
+    with allure.step("When: the customer opens Edit account details again"):
+        account_dashboard_page.click_quick_link("Edit account details")
+        account_edit_page.expect_loaded()
 
-    # Then: the updated account details are displayed
-    account_edit_page.expect_field_values(new_account_details)
-    # And: the login name remains unchanged
-    account_edit_page.expect_login_name(get_account_login_name())
+    with allure.step("Then: the updated account details are displayed"):
+        account_edit_page.expect_field_values(new_account_details)
+    with allure.step("And: the login name remains unchanged"):
+        account_edit_page.expect_login_name(get_account_login_name())
 
 
 @pytest.mark.account_edit
@@ -201,30 +202,30 @@ def test_clear_the_optional_telephone_and_fax_and_restore_the_original_data(
         account_edit_page: AccountEditAccountDetailsPage,
         original_account_details: dict[str, str],
 ) -> None:
-    # Given: the customer is logged in and opens Edit account details from the account dashboard
-    account_dashboard_page.open()
-    account_dashboard_page.expect_loaded()
-    account_dashboard_page.click_quick_link("Edit account details")
-    account_edit_page.expect_loaded()
+    with allure.step("Given: the customer is logged in and opens Edit account details from the account dashboard"):
+        account_dashboard_page.open()
+        account_dashboard_page.expect_loaded()
+        account_dashboard_page.click_quick_link("Edit account details")
+        account_edit_page.expect_loaded()
 
-    # When: the customer clears the optional telephone and fax and submits the form
-    account_edit_page.fill_form(telephone="", fax="")
-    account_edit_page.click_continue()
+    with allure.step("When: the customer clears the optional telephone and fax and submits the form"):
+        account_edit_page.fill_form(telephone="", fax="")
+        account_edit_page.click_continue()
 
-    # Then: the account dashboard confirms the account was successfully updated
-    account_dashboard_page.expect_loaded()
-    account_dashboard_page.expect_account_updated_alert()
+    with allure.step("Then: the account dashboard confirms the account was successfully updated"):
+        account_dashboard_page.expect_loaded()
+        account_dashboard_page.expect_account_updated_alert()
 
-    # When: the customer opens Edit account details again
-    account_dashboard_page.click_quick_link("Edit account details")
-    account_edit_page.expect_loaded()
+    with allure.step("When: the customer opens Edit account details again"):
+        account_dashboard_page.click_quick_link("Edit account details")
+        account_edit_page.expect_loaded()
 
-    # Then: the telephone and fax fields are empty
-    account_edit_page.expect_field_values({"telephone": "", "fax": ""})
-    # And: the first name, last name and e-mail are unchanged
-    account_edit_page.expect_field_values({
-        field: original_account_details[field] for field in account_edit_page.REQUIRED_FIELDS
-    })
+    with allure.step("Then: the telephone and fax fields are empty"):
+        account_edit_page.expect_field_values({"telephone": "", "fax": ""})
+    with allure.step("And: the first name, last name and e-mail are unchanged"):
+        account_edit_page.expect_field_values({
+            field: original_account_details[field] for field in account_edit_page.REQUIRED_FIELDS
+        })
 
 
 # endregion
@@ -243,16 +244,16 @@ def test_reject_an_invalid_first_name(
         original_account_details: dict[str, str],
         value: str,
 ) -> None:
-    # Given: the customer is logged in and opens Edit account details
-    account_edit_page.open()
-    account_edit_page.expect_loaded()
+    with allure.step("Given: the customer is logged in and opens Edit account details"):
+        account_edit_page.open()
+        account_edit_page.expect_loaded()
 
-    # When: the customer sets the first name to an invalid value and submits the form
-    account_edit_page.set_first_name(value)
-    account_edit_page.click_continue()
+    with allure.step("When: the customer sets the first name to an invalid value and submits the form"):
+        account_edit_page.set_first_name(value)
+        account_edit_page.click_continue()
 
-    # Then
-    expect_details_rejected(account_edit_page, original_account_details, "firstname")
+    with allure.step("Then: the first name is rejected and the account details are unchanged"):
+        expect_details_rejected(account_edit_page, original_account_details, "firstname")
 
 
 @pytest.mark.account_edit
@@ -264,16 +265,16 @@ def test_reject_an_invalid_last_name(
         original_account_details: dict[str, str],
         value: str,
 ) -> None:
-    # Given: the customer is logged in and opens Edit account details
-    account_edit_page.open()
-    account_edit_page.expect_loaded()
+    with allure.step("Given: the customer is logged in and opens Edit account details"):
+        account_edit_page.open()
+        account_edit_page.expect_loaded()
 
-    # When: the customer sets the last name to an invalid value and submits the form
-    account_edit_page.set_last_name(value)
-    account_edit_page.click_continue()
+    with allure.step("When: the customer sets the last name to an invalid value and submits the form"):
+        account_edit_page.set_last_name(value)
+        account_edit_page.click_continue()
 
-    # Then
-    expect_details_rejected(account_edit_page, original_account_details, "lastname")
+    with allure.step("Then: the last name is rejected and the account details are unchanged"):
+        expect_details_rejected(account_edit_page, original_account_details, "lastname")
 
 
 @pytest.mark.account_edit
@@ -285,16 +286,16 @@ def test_reject_an_invalid_email_address(
         original_account_details: dict[str, str],
         value: str,
 ) -> None:
-    # Given: the customer is logged in and opens Edit account details
-    account_edit_page.open()
-    account_edit_page.expect_loaded()
+    with allure.step("Given: the customer is logged in and opens Edit account details"):
+        account_edit_page.open()
+        account_edit_page.expect_loaded()
 
-    # When: the customer sets the e-mail to an invalid value and submits the form
-    account_edit_page.set_email(value)
-    account_edit_page.click_continue()
+    with allure.step("When: the customer sets the e-mail to an invalid value and submits the form"):
+        account_edit_page.set_email(value)
+        account_edit_page.click_continue()
 
-    # Then
-    expect_details_rejected(account_edit_page, original_account_details, "email")
+    with allure.step("Then: the email is rejected and the account details are unchanged"):
+        expect_details_rejected(account_edit_page, original_account_details, "email")
 
 # endregion
 # ==========================================================================================================

@@ -1,3 +1,4 @@
+import allure
 import pytest
 from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 
@@ -46,29 +47,29 @@ def opened_account_edit(account_edit_page: AccountEditAccountDetailsPage) -> Non
 @pytest.mark.usefixtures("opened_account_edit")
 def test_the_edit_account_details_form_looks_as_expected(
         account_edit_page: AccountEditAccountDetailsPage, assert_snapshot: AssertSnapshot) -> None:
-    # When: the customer fills the account details form with fixed values
-    account_edit_page.fill_form(**FIXED_ACCOUNT_DETAILS)
+    with allure.step("When: the customer fills the account details form with fixed values"):
+        account_edit_page.fill_form(**FIXED_ACCOUNT_DETAILS)
 
-    # Then: the Edit account details form matches the visual snapshot
-    account_edit_page.expect_form_matches_snapshot(assert_snapshot, "edit_account_details_form_filled")
+    with allure.step("Then: the Edit account details form matches the visual snapshot"):
+        account_edit_page.expect_form_matches_snapshot(assert_snapshot, "edit_account_details_form_filled")
 
 
 @pytest.mark.visual
 @pytest.mark.usefixtures("opened_account_edit")
 def test_the_validation_errors_look_as_expected(
         account_edit_page: AccountEditAccountDetailsPage, assert_snapshot: AssertSnapshot) -> None:
-    # When: the customer fills the account details form with fixed values
-    account_edit_page.fill_form(**FIXED_ACCOUNT_DETAILS)
-    # And: breaks the first name, last name and e-mail
-    # NOTE FOR ME: Puste imię i nazwisko oraz e-mail bez "@" = trzy błędy walidacji naraz w jednym screenie.
-    account_edit_page.fill_form(first_name="", last_name="", email="invalid.example.com")
-    # And: submits the account details form
-    account_edit_page.click_continue()
+    with allure.step("When: the customer fills the account details form with fixed values"):
+        account_edit_page.fill_form(**FIXED_ACCOUNT_DETAILS)
+    with allure.step("And: breaks the first name, last name and e-mail"):
+        # NOTE FOR ME: Puste imię i nazwisko oraz e-mail bez "@" = trzy błędy walidacji naraz w jednym screenie.
+        account_edit_page.fill_form(first_name="", last_name="", email="invalid.example.com")
+    with allure.step("And: submits the account details form"):
+        account_edit_page.click_continue()
 
-    # Then: the account details error alert matches the visual snapshot
-    account_edit_page.expect_error_alert_matches_snapshot(assert_snapshot, "edit_account_details_error_alert")
-    # And: the Edit account details form with the validation errors matches the visual snapshot
-    account_edit_page.expect_form_matches_snapshot(assert_snapshot, "edit_account_details_form_errors")
+    with allure.step("Then: the account details error alert matches the visual snapshot"):
+        account_edit_page.expect_error_alert_matches_snapshot(assert_snapshot, "edit_account_details_error_alert")
+    with allure.step("And: the Edit account details form with the validation errors matches the visual snapshot"):
+        account_edit_page.expect_form_matches_snapshot(assert_snapshot, "edit_account_details_form_errors")
 
 # endregion
 # ==========================================================================================================

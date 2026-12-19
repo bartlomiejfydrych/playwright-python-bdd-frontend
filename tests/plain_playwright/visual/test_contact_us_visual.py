@@ -1,3 +1,4 @@
+import allure
 import pytest
 from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 
@@ -35,30 +36,30 @@ FIXED_ENQUIRY = {
 @pytest.mark.visual
 def test_the_contact_us_form_looks_as_expected(
         contact_us_page: ContactUsPage, assert_snapshot: AssertSnapshot) -> None:
-    # Then: the Contact Us form matches the visual snapshot
-    contact_us_page.expect_form_matches_snapshot(assert_snapshot, "contact_us_form_new")
+    with allure.step("Then: the Contact Us form matches the visual snapshot"):
+        contact_us_page.expect_form_matches_snapshot(assert_snapshot, "contact_us_form_new")
 
 
 @pytest.mark.visual
 def test_the_validation_errors_look_as_expected(
         contact_us_page: ContactUsPage, assert_snapshot: AssertSnapshot) -> None:
-    # When: the customer submits the empty enquiry
-    contact_us_page.click_submit()
+    with allure.step("When: the customer submits the empty enquiry"):
+        contact_us_page.click_submit()
 
-    # Then: the Contact Us form with the validation errors matches the visual snapshot
-    contact_us_page.expect_empty_form_errors()
-    contact_us_page.expect_form_matches_snapshot(assert_snapshot, "contact_us_form_errors")
+    with allure.step("Then: the Contact Us form with the validation errors matches the visual snapshot"):
+        contact_us_page.expect_empty_form_errors()
+        contact_us_page.expect_form_matches_snapshot(assert_snapshot, "contact_us_form_errors")
 
 
 @pytest.mark.visual
 def test_the_enquiry_success_page_looks_as_expected(
         contact_us_page: ContactUsPage, assert_snapshot: AssertSnapshot) -> None:
-    # When: the customer fills in the Contact Us form with fixed data and submits the enquiry
-    contact_us_page.fill_form(**FIXED_ENQUIRY)
-    contact_us_page.click_submit()
+    with allure.step("When: the customer fills in the Contact Us form with fixed data and submits the enquiry"):
+        contact_us_page.fill_form(**FIXED_ENQUIRY)
+        contact_us_page.click_submit()
 
-    # Then: the enquiry success page matches the visual snapshot
-    contact_us_page.expect_success_matches_snapshot(assert_snapshot, "contact_us_success")
+    with allure.step("Then: the enquiry success page matches the visual snapshot"):
+        contact_us_page.expect_success_matches_snapshot(assert_snapshot, "contact_us_success")
 
 # endregion
 # ==========================================================================================================

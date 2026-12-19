@@ -1,3 +1,4 @@
+import allure
 import pytest
 from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 
@@ -84,23 +85,23 @@ def opened_new_address_form(
 @pytest.mark.usefixtures("opened_new_address_form")
 def test_the_new_address_form_looks_as_expected(
         address_form_page: AccountManageAddressBookEditAddressPage, assert_snapshot: AssertSnapshot) -> None:
-    # Then: the new address form matches the visual snapshot
-    address_form_page.expect_form_matches_snapshot(assert_snapshot, "address_form_new")
+    with allure.step("Then: the new address form matches the visual snapshot"):
+        address_form_page.expect_form_matches_snapshot(assert_snapshot, "address_form_new")
 
 
 @pytest.mark.visual
 @pytest.mark.usefixtures("opened_new_address_form")
 def test_the_validation_error_looks_as_expected(
         address_form_page: AccountManageAddressBookEditAddressPage, assert_snapshot: AssertSnapshot) -> None:
-    # When: the customer submits the address form with an empty first name
-    # NOTE FOR ME: Pusty firstname = w formularzu po błędzie nie ma markera, więc wygląd formularza jest stały
-    fill_valid_form(address_form_page, {**VALID_ADDRESS, "firstname": ""}, default=False)
-    address_form_page.click_continue()
+    with allure.step("When: the customer submits the address form with an empty first name"):
+        # NOTE FOR ME: Pusty firstname = w formularzu po błędzie nie ma markera, więc wygląd formularza jest stały
+        fill_valid_form(address_form_page, {**VALID_ADDRESS, "firstname": ""}, default=False)
+        address_form_page.click_continue()
 
-    # Then: the validation error alert matches the visual snapshot
-    address_form_page.expect_error_alert_matches_snapshot(assert_snapshot, "address_form_error_alert")
-    # And: the address form with the validation error matches the visual snapshot
-    address_form_page.expect_form_matches_snapshot(assert_snapshot, "address_form_error_first_name")
+    with allure.step("Then: the validation error alert matches the visual snapshot"):
+        address_form_page.expect_error_alert_matches_snapshot(assert_snapshot, "address_form_error_alert")
+    with allure.step("And: the address form with the validation error matches the visual snapshot"):
+        address_form_page.expect_form_matches_snapshot(assert_snapshot, "address_form_error_first_name")
 
 
 @pytest.mark.visual
@@ -113,21 +114,21 @@ def test_a_new_address_entry_looks_as_expected(
 ) -> None:
     marker = temporary_address_marker
 
-    # When: the customer adds a valid non-default address
-    add_address(address_book_page, address_form_page, with_marker(marker, VALID_ADDRESS))
+    with allure.step("When: the customer adds a valid non-default address"):
+        add_address(address_book_page, address_form_page, with_marker(marker, VALID_ADDRESS))
 
-    # Then: the address book confirms the address was successfully inserted
-    address_book_page.expect_loaded()
-    address_book_page.expect_address_inserted_alert()
-    # And: the new address entry matches the visual snapshot
-    address_book_page.expect_entry_matches_snapshot(assert_snapshot, marker, "address_entry_new")
+    with allure.step("Then: the address book confirms the address was successfully inserted"):
+        address_book_page.expect_loaded()
+        address_book_page.expect_address_inserted_alert()
+    with allure.step("And: the new address entry matches the visual snapshot"):
+        address_book_page.expect_entry_matches_snapshot(assert_snapshot, marker, "address_entry_new")
 
-    # [CLEANUP] Remove the temporary address
-    # When
-    address_book_page.click_delete_address_containing(marker)
-    # Then
-    address_book_page.expect_loaded()
-    address_book_page.expect_address_deleted_alert()
+        # [CLEANUP] Remove the temporary address
+    with allure.step("When: the customer deletes the temporary address"):
+        address_book_page.click_delete_address_containing(marker)
+    with allure.step("Then: the address book shows the deleted alert"):
+        address_book_page.expect_loaded()
+        address_book_page.expect_address_deleted_alert()
 
 # endregion
 # ==========================================================================================================

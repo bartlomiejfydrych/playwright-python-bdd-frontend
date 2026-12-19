@@ -1,3 +1,4 @@
+import allure
 import pytest
 from playwright.sync_api import Page
 
@@ -68,32 +69,32 @@ def search_results_page(page: Page) -> SearchResultsPage:
 @pytest.mark.parametrize(("phrase", "category"), SEARCHES_WITH_A_SINGLE_HIT)
 def test_search_with_a_single_hit_opens_the_product_page(
         home_page: HomePage, product_page: ProductPage, phrase: str, category: str | None) -> None:
-    # When
-    home_page.search(phrase, category)
+    with allure.step("When: the customer searches for the phrase"):
+        home_page.search(phrase, category)
 
-    # Then: the user is taken to the page of the product
-    # NOTE: The store skips the results list and opens the product directly when the search has exactly one hit
-    product_page.expect_product_name(PRODUCT_NAME)
+    with allure.step("Then: the user is taken to the page of the product"):
+        # NOTE: The store skips the results list and opens the product directly when the search has exactly one hit
+        product_page.expect_product_name(PRODUCT_NAME)
 
 
 @pytest.mark.positive
 @pytest.mark.smoke
 def test_find_a_product_using_the_enter_key(home_page: HomePage, product_page: ProductPage) -> None:
-    # When
-    home_page.search_with_enter(PRODUCT_NAME)
+    with allure.step("When: the customer searches using the Enter key"):
+        home_page.search_with_enter(PRODUCT_NAME)
 
-    # Then: the user is taken to the page of the product
-    product_page.expect_product_name(PRODUCT_NAME)
+    with allure.step("Then: the user is taken to the page of the product"):
+        product_page.expect_product_name(PRODUCT_NAME)
 
 
 @pytest.mark.positive
 def test_find_products_by_a_common_keyword(home_page: HomePage, search_results_page: SearchResultsPage) -> None:
-    # When
-    home_page.search("Shampoo")
+    with allure.step("When: the customer searches for Shampoo"):
+        home_page.search("Shampoo")
 
-    # Then
-    search_results_page.expect_at_least_products(2)
-    search_results_page.expect_product_displayed(PRODUCT_NAME)
+    with allure.step("Then: at least 2 products are displayed, including the expected one"):
+        search_results_page.expect_at_least_products(2)
+        search_results_page.expect_product_displayed(PRODUCT_NAME)
 
 
 # endregion
@@ -107,22 +108,22 @@ def test_find_products_by_a_common_keyword(home_page: HomePage, search_results_p
 @pytest.mark.parametrize("category", OTHER_CATEGORIES)
 def test_do_not_find_a_product_outside_the_selected_category(
         home_page: HomePage, search_results_page: SearchResultsPage, category: str) -> None:
-    # When
-    home_page.search(PRODUCT_NAME, category)
+    with allure.step("When: the customer searches in the selected category"):
+        home_page.search(PRODUCT_NAME, category)
 
-    # Then
-    search_results_page.expect_product_not_displayed(PRODUCT_NAME)
+    with allure.step("Then: the product is not displayed"):
+        search_results_page.expect_product_not_displayed(PRODUCT_NAME)
 
 
 @pytest.mark.negative
 def test_no_products_are_found_for_a_nonexistent_product_name(
         home_page: HomePage, search_results_page: SearchResultsPage) -> None:
-    # When
-    home_page.search("NonexistentProduct123456")
+    with allure.step("When: the customer searches for a nonexistent product"):
+        home_page.search("NonexistentProduct123456")
 
-    # Then
-    search_results_page.expect_no_products()
-    search_results_page.expect_message("There is no product that matches the search criteria.")
+    with allure.step("Then: no products are displayed and the no results message is shown"):
+        search_results_page.expect_no_products()
+        search_results_page.expect_message("There is no product that matches the search criteria.")
 
 # endregion
 # ==========================================================================================================

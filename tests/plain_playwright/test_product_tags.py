@@ -1,3 +1,4 @@
+import allure
 import pytest
 from playwright.sync_api import Page
 
@@ -48,18 +49,18 @@ def test_clicking_a_product_tag_shows_the_products_assigned_to_that_tag(
         product_page: ProductPage,
         search_results_page: SearchResultsPage,
 ) -> None:
-    # When: the user opens the featured product and its tags tab
-    home_page.open_product("featured", "Skinsheen Bronzer Stick")
-    product_page.expect_product_name("Skinsheen Bronzer Stick")
-    product_page.open_tags_tab()
+    with allure.step("When: the user opens the featured product and its tags tab"):
+        home_page.open_product("featured", "Skinsheen Bronzer Stick")
+        product_page.expect_product_name("Skinsheen Bronzer Stick")
+        product_page.open_tags_tab()
 
-    # And: clicks the tag
-    product_page.click_tag("cheeks")
+    with allure.step("And: clicks the tag"):
+        product_page.click_tag("cheeks")
 
-    # Then: the search criteria contain the tag
-    search_results_page.expect_keyword("cheeks")
-    # And: only the products assigned to this tag are displayed in the search results
-    search_results_page.expect_only_products(["Skinsheen Bronzer Stick", "BeneFit Girl Meets Pearl"])
+    with allure.step("Then: the search criteria contain the tag"):
+        search_results_page.expect_keyword("cheeks")
+    with allure.step("And: only the products assigned to this tag are displayed in the search results"):
+        search_results_page.expect_only_products(["Skinsheen Bronzer Stick", "BeneFit Girl Meets Pearl"])
 
 # endregion
 # ==========================================================================================================

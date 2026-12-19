@@ -1,3 +1,4 @@
+import allure
 import pytest
 from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 
@@ -29,13 +30,13 @@ from tests.plain_playwright.test_logout import (  # noqa: F401
 def test_the_account_logout_page_looks_as_expected(
         opened_account_dashboard: AccountDashboardPage, logout_page: LogoutPage,
         assert_snapshot: AssertSnapshot) -> None:
-    # When: the customer logs out using the Account Dashboard side menu
-    opened_account_dashboard.click_logoff()
+    with allure.step("When: the customer logs out using the Account Dashboard side menu"):
+        opened_account_dashboard.click_logoff()
 
-    # Then: the Account Logout heading matches the visual snapshot
-    logout_page.expect_heading_matches_snapshot(assert_snapshot, "logout_heading")
-    # And: the Account Logout messages with the Continue button match the visual snapshot
-    logout_page.expect_content_matches_snapshot(assert_snapshot, "logout_content")
+    with allure.step("Then: the Account Logout heading matches the visual snapshot"):
+        logout_page.expect_heading_matches_snapshot(assert_snapshot, "logout_heading")
+    with allure.step("And: the Account Logout messages with the Continue button match the visual snapshot"):
+        logout_page.expect_content_matches_snapshot(assert_snapshot, "logout_content")
 
 
 @pytest.mark.visual
@@ -45,19 +46,19 @@ def test_the_account_menu_of_a_loggedout_customer_looks_as_expected(
         home_page: HomePage,
         assert_snapshot: AssertSnapshot,
 ) -> None:
-    # When: the customer logs out using the Account Dashboard side menu
-    opened_account_dashboard.click_logoff()
-    # And: clicks Continue on the Account Logout page
-    logout_page.expect_loaded()
-    logout_page.click_continue()
-    # And: hovers over the ACCOUNT menu
-    # NOTE FOR ME: Czekamy na stronę główną w stanie wylogowanym, dopiero potem hover (inaczej menu bywa nieotwarte)
-    home_page.expect_loaded()
-    home_page.expect_logged_out()
-    home_page.hover_account_menu()
+    with allure.step("When: the customer logs out using the Account Dashboard side menu"):
+        opened_account_dashboard.click_logoff()
+    with allure.step("And: clicks Continue on the Account Logout page"):
+        logout_page.expect_loaded()
+        logout_page.click_continue()
+    with allure.step("And: hovers over the ACCOUNT menu"):
+        # NOTE FOR ME: Czekamy na stronę główną w stanie wylogowanym, dopiero potem hover (inaczej menu bywa nieotwarte)
+        home_page.expect_loaded()
+        home_page.expect_logged_out()
+        home_page.hover_account_menu()
 
-    # Then: the ACCOUNT menu matches the visual snapshot
-    home_page.expect_account_menu_matches_snapshot(assert_snapshot, "logout_account_menu_logged_out")
+    with allure.step("Then: the ACCOUNT menu matches the visual snapshot"):
+        home_page.expect_account_menu_matches_snapshot(assert_snapshot, "logout_account_menu_logged_out")
 
 # endregion
 # ==========================================================================================================

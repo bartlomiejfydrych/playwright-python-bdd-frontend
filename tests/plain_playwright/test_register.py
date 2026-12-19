@@ -1,5 +1,6 @@
 import re
 
+import allure
 import pytest
 from faker import Faker
 from playwright.sync_api import Page, expect
@@ -170,14 +171,14 @@ def expect_only_field_rejected(register_page: RegisterPage, name: str) -> None:
 @pytest.mark.positive
 def test_register_a_new_account_with_the_whole_form_filled_in(
         register_page: RegisterPage, valid_user: dict[str, str]) -> None:
-    # When
-    fill_required_fields(register_page, valid_user)
-    fill_optional_fields(register_page, valid_user)
-    register_page.subscribe_newsletter(True)
-    submit_with_privacy_policy_accepted(register_page)
+    with allure.step("When: the user fills in all registration fields and subscribes to the newsletter"):
+        fill_required_fields(register_page, valid_user)
+        fill_optional_fields(register_page, valid_user)
+        register_page.subscribe_newsletter(True)
+        submit_with_privacy_policy_accepted(register_page)
 
-    # Then: the account created page is displayed
-    AccountSuccessPage(register_page.page).expect_loaded()
+    with allure.step("Then: the account created page is displayed"):
+        AccountSuccessPage(register_page.page).expect_loaded()
 
 
 # endregion
@@ -190,41 +191,41 @@ def test_register_a_new_account_with_the_whole_form_filled_in(
 @pytest.mark.negative
 @pytest.mark.validation
 def test_submit_an_empty_form_with_the_privacy_policy_accepted(register_page: RegisterPage) -> None:
-    # When
-    submit_with_privacy_policy_accepted(register_page)
+    with allure.step("When: the user submits the form with the privacy policy accepted"):
+        submit_with_privacy_policy_accepted(register_page)
 
-    # Then
-    expect_registration_page_still_open(register_page)
-    expect_errors_under_all_required_fields(register_page)
-    # And: all required field errors are also listed in the alert
-    for message in RegisterPage.ERRORS.values():
-        register_page.expect_error_alert(message)
+    with allure.step("Then: the registration page stays open with errors under all required fields"):
+        expect_registration_page_still_open(register_page)
+        expect_errors_under_all_required_fields(register_page)
+    with allure.step("And: all required field errors are also listed in the alert"):
+        for message in RegisterPage.ERRORS.values():
+            register_page.expect_error_alert(message)
 
 
 @pytest.mark.negative
 @pytest.mark.validation
 def test_submit_an_empty_form_without_accepting_the_privacy_policy(register_page: RegisterPage) -> None:
-    # When
-    register_page.click_continue()
+    with allure.step("When: the user submits the empty form"):
+        register_page.click_continue()
 
-    # Then
-    expect_registration_page_still_open(register_page)
-    register_page.expect_privacy_policy_error()
-    expect_errors_under_all_required_fields(register_page)
+    with allure.step("Then: the registration page stays open with the privacy policy error and errors under all required fields"):
+        expect_registration_page_still_open(register_page)
+        register_page.expect_privacy_policy_error()
+        expect_errors_under_all_required_fields(register_page)
 
 
 @pytest.mark.negative
 @pytest.mark.validation
 def test_submit_a_valid_form_without_accepting_the_privacy_policy(
         register_page: RegisterPage, valid_user: dict[str, str]) -> None:
-    # When
-    fill_required_fields(register_page, valid_user)
-    register_page.click_continue()
+    with allure.step("When: the user fills in the required fields and submits without accepting the privacy policy"):
+        fill_required_fields(register_page, valid_user)
+        register_page.click_continue()
 
-    # Then
-    expect_registration_page_still_open(register_page)
-    register_page.expect_privacy_policy_error()
-    register_page.expect_no_field_errors()
+    with allure.step("Then: the registration page stays open with the privacy policy error only"):
+        expect_registration_page_still_open(register_page)
+        register_page.expect_privacy_policy_error()
+        register_page.expect_no_field_errors()
 
 
 # endregion
@@ -239,13 +240,13 @@ def test_submit_a_valid_form_without_accepting_the_privacy_policy(
 @pytest.mark.parametrize("name", REQUIRED_FIELDS)
 def test_submit_the_form_with_one_required_field_left_empty(
         register_page: RegisterPage, valid_user: dict[str, str], name: str) -> None:
-    # When
-    fill_required_fields(register_page, valid_user)
-    set_field(register_page, name, "")
-    submit_with_privacy_policy_accepted(register_page)
+    with allure.step("When: the user clears one required field and submits the form"):
+        fill_required_fields(register_page, valid_user)
+        set_field(register_page, name, "")
+        submit_with_privacy_policy_accepted(register_page)
 
-    # Then
-    expect_only_field_rejected(register_page, name)
+    with allure.step("Then: only this field is rejected"):
+        expect_only_field_rejected(register_page, name)
 
 
 @pytest.mark.negative
@@ -253,28 +254,28 @@ def test_submit_the_form_with_one_required_field_left_empty(
 @pytest.mark.parametrize(("name", "value"), INVALID_VALUES)
 def test_submit_the_form_with_an_invalid_value(
         register_page: RegisterPage, valid_user: dict[str, str], name: str, value: str) -> None:
-    # When
-    fill_required_fields(register_page, valid_user)
-    set_field(register_page, name, value)
-    submit_with_privacy_policy_accepted(register_page)
+    with allure.step("When: the user enters an invalid value in one field and submits the form"):
+        fill_required_fields(register_page, valid_user)
+        set_field(register_page, name, value)
+        submit_with_privacy_policy_accepted(register_page)
 
-    # Then
-    expect_only_field_rejected(register_page, name)
+    with allure.step("Then: only this field is rejected"):
+        expect_only_field_rejected(register_page, name)
 
 
 @pytest.mark.negative
 @pytest.mark.validation
 def test_submit_the_form_with_a_password_confirmation_that_does_not_match(
         register_page: RegisterPage, valid_user: dict[str, str]) -> None:
-    # When
-    fill_required_fields(register_page, valid_user)
-    register_page.field("confirm").fill("DifferentPass1")
-    submit_with_privacy_policy_accepted(register_page)
+    with allure.step("When: the user enters a different password confirmation and submits the form"):
+        fill_required_fields(register_page, valid_user)
+        register_page.field("confirm").fill("DifferentPass1")
+        submit_with_privacy_policy_accepted(register_page)
 
-    # Then
-    expect_registration_page_still_open(register_page)
-    register_page.expect_error_alert("Password confirmation does not match password!")
-    assert register_page.fields_with_errors() == ["confirm"]
+    with allure.step("Then: the password confirmation error is displayed for the confirm field only"):
+        expect_registration_page_still_open(register_page)
+        register_page.expect_error_alert("Password confirmation does not match password!")
+        assert register_page.fields_with_errors() == ["confirm"]
 
 
 # endregion
@@ -289,27 +290,27 @@ def test_submit_the_form_with_a_password_confirmation_that_does_not_match(
 @pytest.mark.negative
 def test_register_with_an_email_address_that_is_already_registered(
         register_page: RegisterPage, valid_user: dict[str, str]) -> None:
-    # When
-    fill_required_fields(register_page, valid_user)
-    register_page.email_input.fill(config.get_account_e_mail())
-    submit_with_privacy_policy_accepted(register_page)
+    with allure.step("When: the user enters an already registered email and submits the form"):
+        fill_required_fields(register_page, valid_user)
+        register_page.email_input.fill(config.get_account_e_mail())
+        submit_with_privacy_policy_accepted(register_page)
 
-    # Then
-    expect_registration_page_still_open(register_page)
-    register_page.expect_error_alert("already registered")
+    with allure.step("Then: the already registered error is displayed"):
+        expect_registration_page_still_open(register_page)
+        register_page.expect_error_alert("already registered")
 
 
 @pytest.mark.negative
 def test_register_with_a_login_name_that_is_already_taken(
         register_page: RegisterPage, valid_user: dict[str, str]) -> None:
-    # When
-    fill_required_fields(register_page, valid_user)
-    register_page.login_name_input.fill(config.get_account_login_name())
-    submit_with_privacy_policy_accepted(register_page)
+    with allure.step("When: the user enters an already used login name and submits the form"):
+        fill_required_fields(register_page, valid_user)
+        register_page.login_name_input.fill(config.get_account_login_name())
+        submit_with_privacy_policy_accepted(register_page)
 
-    # Then
-    expect_registration_page_still_open(register_page)
-    register_page.expect_error_alert("not available")
+    with allure.step("Then: the login name not available error is displayed"):
+        expect_registration_page_still_open(register_page)
+        register_page.expect_error_alert("not available")
 
 
 # endregion
@@ -321,37 +322,37 @@ def test_register_with_a_login_name_that_is_already_taken(
 
 @pytest.mark.ui
 def test_open_and_close_the_privacy_policy_window(register_page: RegisterPage) -> None:
-    # When
-    register_page.open_privacy_policy()
-    # Then
-    register_page.expect_privacy_policy_visible()
+    with allure.step("When: the user opens the privacy policy"):
+        register_page.open_privacy_policy()
+    with allure.step("Then: the privacy policy is displayed"):
+        register_page.expect_privacy_policy_visible()
 
-    # When
-    register_page.close_privacy_policy()
-    # Then
-    expect(register_page.privacy_policy_modal).not_to_be_visible()
+    with allure.step("When: the user closes the privacy policy"):
+        register_page.close_privacy_policy()
+    with allure.step("Then: the privacy policy is hidden"):
+        expect(register_page.privacy_policy_modal).not_to_be_visible()
 
 
 @pytest.mark.navigation
 def test_go_to_the_login_page_from_the_registration_page(register_page: RegisterPage) -> None:
-    # When
-    register_page.click_login_page_link()
+    with allure.step("When: the user clicks the login page link"):
+        register_page.click_login_page_link()
 
-    # Then: the login page is displayed
-    expect(register_page.page).to_have_url(re.compile(r"rt=account/login"))
+    with allure.step("Then: the login page is displayed"):
+        expect(register_page.page).to_have_url(re.compile(r"rt=account/login"))
 
 
 @pytest.mark.ui
 def test_regions_are_reloaded_after_changing_the_country(register_page: RegisterPage) -> None:
-    # When
-    register_page.select_country("United Kingdom")
-    # Then
-    expect(register_page.region_select.locator("option", has_text="Greater London")).to_have_count(1)
+    with allure.step("When: the user selects the United Kingdom"):
+        register_page.select_country("United Kingdom")
+    with allure.step("Then: the Greater London region is available"):
+        expect(register_page.region_select.locator("option", has_text="Greater London")).to_have_count(1)
 
-    # When
-    register_page.select_country("Poland")
-    # Then
-    expect(register_page.region_select.locator("option", has_text="Greater London")).to_have_count(0)
+    with allure.step("When: the user selects Poland"):
+        register_page.select_country("Poland")
+    with allure.step("Then: the Greater London region is not available"):
+        expect(register_page.region_select.locator("option", has_text="Greater London")).to_have_count(0)
 
 # endregion
 # ==========================================================================================================

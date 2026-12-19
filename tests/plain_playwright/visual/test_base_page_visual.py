@@ -1,6 +1,7 @@
 import warnings
 from collections.abc import Iterator
 
+import allure
 import pytest
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import Page
@@ -111,11 +112,11 @@ def test_the_header_of_a_loggedin_customer_looks_as_expected(
 @pytest.mark.visual
 def test_the_account_menu_of_a_loggedin_customer_looks_as_expected(
         member_home_page: HomePage, assert_snapshot: AssertSnapshot) -> None:
-    # When: the customer hovers over the ACCOUNT menu
-    member_home_page.hover_account_menu()
+    with allure.step("When: the customer hovers over the ACCOUNT menu"):
+        member_home_page.hover_account_menu()
 
-    # Then: the ACCOUNT menu of the logged-in customer matches the visual snapshot
-    member_home_page.expect_account_menu_matches_snapshot(assert_snapshot, "base_page_account_menu_logged_in")
+    with allure.step("Then: the ACCOUNT menu of the logged-in customer matches the visual snapshot"):
+        member_home_page.expect_account_menu_matches_snapshot(assert_snapshot, "base_page_account_menu_logged_in")
 
 
 # endregion
@@ -128,30 +129,30 @@ def test_the_account_menu_of_a_loggedin_customer_looks_as_expected(
 @pytest.mark.visual
 def test_the_search_category_list_looks_as_expected(
         visitor_home_page: HomePage, assert_snapshot: AssertSnapshot) -> None:
-    # When: the visitor focuses the search box
-    visitor_home_page.focus_search_box()
+    with allure.step("When: the visitor focuses the search box"):
+        visitor_home_page.focus_search_box()
 
-    # Then: the search category list matches the visual snapshot
-    visitor_home_page.expect_search_categories_match_snapshot(assert_snapshot, "base_page_search_categories")
+    with allure.step("Then: the search category list matches the visual snapshot"):
+        visitor_home_page.expect_search_categories_match_snapshot(assert_snapshot, "base_page_search_categories")
 
 
 @pytest.mark.visual
 def test_the_currency_list_looks_as_expected(visitor_home_page: HomePage, assert_snapshot: AssertSnapshot) -> None:
-    # When: the visitor hovers over the currency selector
-    visitor_home_page.open_currency_menu()
+    with allure.step("When: the visitor hovers over the currency selector"):
+        visitor_home_page.open_currency_menu()
 
-    # Then: the currency list matches the visual snapshot
-    visitor_home_page.expect_currency_dropdown_matches_snapshot(assert_snapshot, "base_page_currency_list")
+    with allure.step("Then: the currency list matches the visual snapshot"):
+        visitor_home_page.expect_currency_dropdown_matches_snapshot(assert_snapshot, "base_page_currency_list")
 
 
 @pytest.mark.visual
 @pytest.mark.usefixtures("empty_basket")
 def test_the_empty_minibasket_looks_as_expected(member_home_page: HomePage, assert_snapshot: AssertSnapshot) -> None:
-    # When: the customer hovers over the mini-basket
-    member_home_page.open_mini_cart()
+    with allure.step("When: the customer hovers over the mini-basket"):
+        member_home_page.open_mini_cart()
 
-    # Then: the mini-basket matches the visual snapshot as empty
-    member_home_page.expect_mini_cart_matches_snapshot(assert_snapshot, "base_page_mini_cart_empty")
+    with allure.step("Then: the mini-basket matches the visual snapshot as empty"):
+        member_home_page.expect_mini_cart_matches_snapshot(assert_snapshot, "base_page_mini_cart_empty")
 
 
 @pytest.mark.visual
@@ -162,21 +163,21 @@ def test_the_minibasket_with_a_product_looks_as_expected(
         cart_page: CartPage,
         assert_snapshot: AssertSnapshot,
 ) -> None:
-    # Given: the customer has added a featured product to the basket
-    member_home_page.open()
-    member_home_page.expect_loaded()
-    member_home_page.open_product("featured", "Skinsheen Bronzer Stick")
-    product_page.expect_product_name("Skinsheen Bronzer Stick")
-    product_page.add_to_cart(1)
-    cart_page.expect_loaded()
+    with allure.step("Given: the customer has added a featured product to the basket"):
+        member_home_page.open()
+        member_home_page.expect_loaded()
+        member_home_page.open_product("featured", "Skinsheen Bronzer Stick")
+        product_page.expect_product_name("Skinsheen Bronzer Stick")
+        product_page.add_to_cart(1)
+        cart_page.expect_loaded()
 
-    # When: the customer returns to the home page and hovers over the mini-basket
-    member_home_page.open()
-    member_home_page.expect_loaded()
-    member_home_page.open_mini_cart()
+    with allure.step("When: the customer returns to the home page and hovers over the mini-basket"):
+        member_home_page.open()
+        member_home_page.expect_loaded()
+        member_home_page.open_mini_cart()
 
-    # Then: the mini-basket matches the visual snapshot with the product
-    member_home_page.expect_mini_cart_matches_snapshot(assert_snapshot, "base_page_mini_cart_product")
+    with allure.step("Then: the mini-basket matches the visual snapshot with the product"):
+        member_home_page.expect_mini_cart_matches_snapshot(assert_snapshot, "base_page_mini_cart_product")
 
 
 # endregion
@@ -188,23 +189,24 @@ def test_the_minibasket_with_a_product_looks_as_expected(
 
 @pytest.mark.visual
 def test_the_category_menu_looks_as_expected(visitor_home_page: HomePage, assert_snapshot: AssertSnapshot) -> None:
-    # Then: the category menu matches the visual snapshot
-    visitor_home_page.expect_category_menu_matches_snapshot(assert_snapshot, "base_page_category_menu")
+    with allure.step("Then: the category menu matches the visual snapshot"):
+        visitor_home_page.expect_category_menu_matches_snapshot(assert_snapshot, "base_page_category_menu")
 
-    # When: the visitor hovers over the "Makeup" category
-    visitor_home_page.hover_category("Makeup")
+    with allure.step("When: the visitor hovers over the \"Makeup\" category"):
+        visitor_home_page.hover_category("Makeup")
 
-    # Then: the subcategories of the "Makeup" category match the visual snapshot
-    visitor_home_page.expect_subcategories_match_snapshot(assert_snapshot, "Makeup", "base_page_subcategories_makeup")
+    with allure.step("Then: the subcategories of the \"Makeup\" category match the visual snapshot"):
+        visitor_home_page.expect_subcategories_match_snapshot(assert_snapshot, "Makeup",
+                                                              "base_page_subcategories_makeup")
 
 
 # NOTE FOR ME: Testimonials to karuzela, więc są zakryte maską w page object (TESTIMONIALS_MASK_SELECTOR)
 @pytest.mark.visual
 def test_the_footer_looks_as_expected(visitor_home_page: HomePage, assert_snapshot: AssertSnapshot) -> None:
-    # Then: the footer matches the visual snapshot
-    visitor_home_page.expect_footer_matches_snapshot(assert_snapshot, "base_page_footer")
-    # And: the newsletter section matches the visual snapshot
-    visitor_home_page.expect_newsletter_matches_snapshot(assert_snapshot, "base_page_newsletter")
+    with allure.step("Then: the footer matches the visual snapshot"):
+        visitor_home_page.expect_footer_matches_snapshot(assert_snapshot, "base_page_footer")
+    with allure.step("And: the newsletter section matches the visual snapshot"):
+        visitor_home_page.expect_newsletter_matches_snapshot(assert_snapshot, "base_page_newsletter")
 
 # endregion
 # ==========================================================================================================

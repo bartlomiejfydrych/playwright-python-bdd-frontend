@@ -4,6 +4,7 @@ from collections.abc import Callable
 from collections.abc import Iterator
 from typing import Union
 
+import allure
 import pytest
 from playwright.sync_api import Playwright, Page
 
@@ -151,35 +152,35 @@ def test_change_password_and_restore_the_original_password(
         original_password: str,
         generated_password: str,
 ) -> None:
-    # Given: the customer is logged in and opens Change password from the account dashboard
-    account_dashboard_page.open()
-    account_dashboard_page.expect_loaded()
-    account_dashboard_page.click_quick_link("Change password")
-    change_password_page.expect_loaded()
+    with allure.step("Given: the customer is logged in and opens Change password from the account dashboard"):
+        account_dashboard_page.open()
+        account_dashboard_page.expect_loaded()
+        account_dashboard_page.click_quick_link("Change password")
+        change_password_page.expect_loaded()
 
-    # When: the customer changes the password to a generated new password
-    change_password_page.change_password(original_password, generated_password)
+    with allure.step("When: the customer changes the password to a generated new password"):
+        change_password_page.change_password(original_password, generated_password)
 
-    # Then: the account dashboard confirms the password was successfully updated
-    account_dashboard_page.expect_loaded()
-    account_dashboard_page.expect_password_updated_alert()
-    # And: the customer can log in with the new password
-    # NOTE FOR ME: Nowy kontekst API (bez cookies przeglądarki) - raise RuntimeError, jeśli logowanie się nie uda.
-    login_via_api(playwright, base_url, password=generated_password)
+    with allure.step("Then: the account dashboard confirms the password was successfully updated"):
+        account_dashboard_page.expect_loaded()
+        account_dashboard_page.expect_password_updated_alert()
+    with allure.step("And: the customer can log in with the new password"):
+        # NOTE FOR ME: Nowy kontekst API (bez cookies przeglądarki) - raise RuntimeError, jeśli logowanie się nie uda.
+        login_via_api(playwright, base_url, password=generated_password)
 
-    # [CLEANUP]
-    # When: the customer opens Change password again
-    account_dashboard_page.expect_loaded()
-    account_dashboard_page.click_quick_link("Change password")
-    change_password_page.expect_loaded()
-    # And: restores the original password from the environment
-    change_password_page.change_password(generated_password, original_password)
+        # [CLEANUP]
+    with allure.step("When: the customer opens Change password again"):
+        account_dashboard_page.expect_loaded()
+        account_dashboard_page.click_quick_link("Change password")
+        change_password_page.expect_loaded()
+    with allure.step("And: restores the original password from the environment"):
+        change_password_page.change_password(generated_password, original_password)
 
-    # Then: the account dashboard confirms the password was successfully updated
-    account_dashboard_page.expect_loaded()
-    account_dashboard_page.expect_password_updated_alert()
-    # And: the customer can log in with the original password
-    login_via_api(playwright, base_url)
+    with allure.step("Then: the account dashboard confirms the password was successfully updated"):
+        account_dashboard_page.expect_loaded()
+        account_dashboard_page.expect_password_updated_alert()
+    with allure.step("And: the customer can log in with the original password"):
+        login_via_api(playwright, base_url)
 
 
 # endregion
@@ -203,20 +204,20 @@ def test_password_change_is_rejected_for_invalid_input(
         field: str,
         message: str,
 ) -> None:
-    # Given: the customer is logged in and opens Change password
-    change_password_page.open()
-    change_password_page.expect_loaded()
+    with allure.step("Given: the customer is logged in and opens Change password"):
+        change_password_page.open()
+        change_password_page.expect_loaded()
 
-    # When: the customer submits the password change with invalid input
-    change_password_page.change_password(resolve(current), resolve(new), resolve(confirm))
+    with allure.step("When: the customer submits the password change with invalid input"):
+        change_password_page.change_password(resolve(current), resolve(new), resolve(confirm))
 
-    # Then: the password change form stays open with an error alert
-    change_password_page.expect_loaded()
-    change_password_page.expect_error_alert()
-    # And: the form displays the expected error for the field
-    change_password_page.expect_field_error(field, message)
-    # And: the customer can still log in with the original password
-    login_via_api(playwright, base_url)
+    with allure.step("Then: the password change form stays open with an error alert"):
+        change_password_page.expect_loaded()
+        change_password_page.expect_error_alert()
+    with allure.step("And: the form displays the expected error for the field"):
+        change_password_page.expect_field_error(field, message)
+    with allure.step("And: the customer can still log in with the original password"):
+        login_via_api(playwright, base_url)
 
 # endregion
 # ==========================================================================================================

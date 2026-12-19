@@ -1,3 +1,4 @@
+import allure
 import pytest
 from pytest_playwright_visual_snapshot.plugin import AssertSnapshot
 
@@ -28,22 +29,22 @@ def opened_change_password(change_password_page: AccountChangePasswordPage) -> N
 @pytest.mark.usefixtures("opened_change_password")
 def test_the_change_password_form_looks_as_expected(
         change_password_page: AccountChangePasswordPage, assert_snapshot: AssertSnapshot) -> None:
-    # Then: the Change password form matches the visual snapshot
-    change_password_page.expect_form_matches_snapshot(assert_snapshot, "change_password_form_new")
+    with allure.step("Then: the Change password form matches the visual snapshot"):
+        change_password_page.expect_form_matches_snapshot(assert_snapshot, "change_password_form_new")
 
 
 @pytest.mark.visual
 @pytest.mark.usefixtures("opened_change_password")
 def test_the_validation_errors_look_as_expected(
         change_password_page: AccountChangePasswordPage, assert_snapshot: AssertSnapshot) -> None:
-    # When: the customer submits the empty Change password form
-    # NOTE FOR ME: Puste pola = nie zależymy od hasła z .env ani od liczby kropek w polach, więc wygląd jest stały.
-    change_password_page.click_continue()
+    with allure.step("When: the customer submits the empty Change password form"):
+        # NOTE FOR ME: Puste pola = nie zależymy od hasła z .env ani od liczby kropek w polach, więc wygląd jest stały.
+        change_password_page.click_continue()
 
-    # Then: the password change error alert matches the visual snapshot
-    change_password_page.expect_error_alert_matches_snapshot(assert_snapshot, "change_password_error_alert")
-    # And: the Change password form with the validation errors matches the visual snapshot
-    change_password_page.expect_form_matches_snapshot(assert_snapshot, "change_password_form_errors")
+    with allure.step("Then: the password change error alert matches the visual snapshot"):
+        change_password_page.expect_error_alert_matches_snapshot(assert_snapshot, "change_password_error_alert")
+    with allure.step("And: the Change password form with the validation errors matches the visual snapshot"):
+        change_password_page.expect_form_matches_snapshot(assert_snapshot, "change_password_form_errors")
 
 # endregion
 # ==========================================================================================================

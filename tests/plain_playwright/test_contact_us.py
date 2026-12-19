@@ -1,3 +1,4 @@
+import allure
 import pytest
 from faker import Faker
 from playwright.sync_api import Page
@@ -74,34 +75,34 @@ def valid_enquiry() -> dict[str, str]:
 @pytest.mark.smoke
 def test_send_an_enquiry_with_all_fields_filled_in_correctly(
         contact_us_page: ContactUsPage, valid_enquiry: dict[str, str]) -> None:
-    # Then: the store address and telephone number are correct
-    contact_us_page.expect_store_contact_details()
+    with allure.step("Then: the store address and telephone number are correct"):
+        contact_us_page.expect_store_contact_details()
 
-    # When: the customer fills in the form with valid data and submits the enquiry
-    contact_us_page.fill_form(**valid_enquiry)
-    contact_us_page.click_submit()
+    with allure.step("When: the customer fills in the form with valid data and submits the enquiry"):
+        contact_us_page.fill_form(**valid_enquiry)
+        contact_us_page.click_submit()
 
-    # Then: the enquiry success page is displayed
-    contact_us_page.expect_success_loaded()
+    with allure.step("Then: the enquiry success page is displayed"):
+        contact_us_page.expect_success_loaded()
 
 
 @pytest.mark.contact_us
 @pytest.mark.positive
 def test_reset_a_filled_in_contact_us_form(contact_us_page: ContactUsPage, valid_enquiry: dict[str, str]) -> None:
-    # Then: the store address and telephone number are correct
-    contact_us_page.expect_store_contact_details()
+    with allure.step("Then: the store address and telephone number are correct"):
+        contact_us_page.expect_store_contact_details()
 
-    # When: the customer fills in the form with valid data
-    contact_us_page.fill_form(**valid_enquiry)
+    with allure.step("When: the customer fills in the form with valid data"):
+        contact_us_page.fill_form(**valid_enquiry)
 
-    # Then: the form contains the entered data
-    contact_us_page.expect_field_values(**valid_enquiry)
+    with allure.step("Then: the form contains the entered data"):
+        contact_us_page.expect_field_values(**valid_enquiry)
 
-    # When: the customer resets the form
-    contact_us_page.click_reset()
+    with allure.step("When: the customer resets the form"):
+        contact_us_page.click_reset()
 
-    # Then: all form fields are empty
-    contact_us_page.expect_fields_empty()
+    with allure.step("Then: all form fields are empty"):
+        contact_us_page.expect_fields_empty()
 
 
 # endregion
@@ -115,12 +116,12 @@ def test_reset_a_filled_in_contact_us_form(contact_us_page: ContactUsPage, valid
 @pytest.mark.negative
 @pytest.mark.validation
 def test_submit_the_form_with_all_fields_empty(contact_us_page: ContactUsPage) -> None:
-    # When
-    contact_us_page.click_submit()
+    with allure.step("When: the customer submits the form"):
+        contact_us_page.click_submit()
 
-    # Then: the form remains open and validation errors are displayed for all fields
-    contact_us_page.expect_form_page_still_open()
-    contact_us_page.expect_empty_form_errors()
+    with allure.step("Then: the form remains open and validation errors are displayed for all fields"):
+        contact_us_page.expect_form_page_still_open()
+        contact_us_page.expect_empty_form_errors()
 
 
 @pytest.mark.contact_us
@@ -131,14 +132,14 @@ def test_submit_the_form_with_one_required_field_empty(
         contact_us_page: ContactUsPage, valid_enquiry: dict[str, str], label: str) -> None:
     field = ContactUsPage.FIELD_BY_LABEL[label]
 
-    # When: the form is valid, except one cleared field
-    contact_us_page.fill_form(**valid_enquiry)
-    contact_us_page.fill_field(field, "")
-    contact_us_page.click_submit()
+    with allure.step("When: the form is valid, except one cleared field"):
+        contact_us_page.fill_form(**valid_enquiry)
+        contact_us_page.fill_field(field, "")
+        contact_us_page.click_submit()
 
-    # Then: the form remains open and only this field shows the required field error
-    contact_us_page.expect_form_page_still_open()
-    contact_us_page.expect_only_field_error(field, ContactUsPage.EMPTY_FORM_ERRORS[field])
+    with allure.step("Then: the form remains open and only this field shows the required field error"):
+        contact_us_page.expect_form_page_still_open()
+        contact_us_page.expect_only_field_error(field, ContactUsPage.EMPTY_FORM_ERRORS[field])
 
 
 # endregion
@@ -156,14 +157,14 @@ def test_submit_the_form_with_an_invalid_email_address(
         contact_us_page: ContactUsPage, valid_enquiry: dict[str, str], email: str) -> None:
     field = ContactUsPage.FIELD_BY_LABEL["Email"]
 
-    # When
-    contact_us_page.fill_form(**valid_enquiry)
-    contact_us_page.fill_field(field, email)
-    contact_us_page.click_submit()
+    with allure.step("When: the customer fills in the form with an invalid email address and submits it"):
+        contact_us_page.fill_form(**valid_enquiry)
+        contact_us_page.fill_field(field, email)
+        contact_us_page.click_submit()
 
-    # Then: the form remains open and only the Email field shows the invalid value error
-    contact_us_page.expect_form_page_still_open()
-    contact_us_page.expect_only_field_error(field, ContactUsPage.INVALID_VALUE_ERRORS[field])
+    with allure.step("Then: the form remains open and only the Email field shows the invalid value error"):
+        contact_us_page.expect_form_page_still_open()
+        contact_us_page.expect_only_field_error(field, ContactUsPage.INVALID_VALUE_ERRORS[field])
 
 
 @pytest.mark.contact_us
@@ -174,14 +175,14 @@ def test_submit_the_form_with_a_value_outside_the_allowed_length(
         contact_us_page: ContactUsPage, valid_enquiry: dict[str, str], label: str, length: int) -> None:
     field = ContactUsPage.FIELD_BY_LABEL[label]
 
-    # When
-    contact_us_page.fill_form(**valid_enquiry)
-    contact_us_page.fill_field(field, "a" * length)
-    contact_us_page.click_submit()
+    with allure.step("When: the customer fills in the form with a value outside the allowed length and submits it"):
+        contact_us_page.fill_form(**valid_enquiry)
+        contact_us_page.fill_field(field, "a" * length)
+        contact_us_page.click_submit()
 
-    # Then: the form remains open and only this field shows the invalid value error
-    contact_us_page.expect_form_page_still_open()
-    contact_us_page.expect_only_field_error(field, ContactUsPage.INVALID_VALUE_ERRORS[field])
+    with allure.step("Then: the form remains open and only this field shows the invalid value error"):
+        contact_us_page.expect_form_page_still_open()
+        contact_us_page.expect_only_field_error(field, ContactUsPage.INVALID_VALUE_ERRORS[field])
 
 # endregion
 # ==========================================================================================================

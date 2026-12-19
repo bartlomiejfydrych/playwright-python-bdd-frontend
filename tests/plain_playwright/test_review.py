@@ -1,3 +1,4 @@
+import allure
 import pytest
 from playwright.sync_api import Page
 
@@ -40,18 +41,18 @@ def product_page(page: Page) -> ProductPage:
 @pytest.mark.negative
 @pytest.mark.captcha
 def test_do_not_submit_an_empty_review_form(home_page: HomePage, product_page: ProductPage) -> None:
-    # When: the user opens the featured product and its reviews tab
-    home_page.open_product("featured", PRODUCT_NAME)
-    product_page.expect_product_name(PRODUCT_NAME)
-    product_page.open_reviews_tab()
+    with allure.step("When: the user opens the featured product and its reviews tab"):
+        home_page.open_product("featured", PRODUCT_NAME)
+        product_page.expect_product_name(PRODUCT_NAME)
+        product_page.open_reviews_tab()
 
-    # And: submits the empty review form
-    product_page.submit_review()
+    with allure.step("And: submits the empty review form"):
+        product_page.submit_review()
 
-    # Then: the review form shows the CAPTCHA error
-    product_page.expect_review_error(CAPTCHA_ERROR)
-    # And: the product still has no reviews
-    product_page.expect_no_reviews()
+    with allure.step("Then: the review form shows the CAPTCHA error"):
+        product_page.expect_review_error(CAPTCHA_ERROR)
+    with allure.step("And: the product still has no reviews"):
+        product_page.expect_no_reviews()
 
 
 @pytest.mark.review
@@ -59,22 +60,22 @@ def test_do_not_submit_an_empty_review_form(home_page: HomePage, product_page: P
 @pytest.mark.captcha
 def test_do_not_submit_a_review_with_valid_data_and_a_wrong_captcha_code(
         home_page: HomePage, product_page: ProductPage) -> None:
-    # When: the user opens the featured product and its reviews tab
-    home_page.open_product("featured", PRODUCT_NAME)
-    product_page.expect_product_name(PRODUCT_NAME)
-    product_page.open_reviews_tab()
+    with allure.step("When: the user opens the featured product and its reviews tab"):
+        home_page.open_product("featured", PRODUCT_NAME)
+        product_page.expect_product_name(PRODUCT_NAME)
+        product_page.open_reviews_tab()
 
-    # And: fills in the review form with valid data and a wrong CAPTCHA code
-    product_page.write_review(
-        "Test User", "This is a long enough review text for the validation.", 5, "xxxxx"
-    )
-    # And: submits the review form
-    product_page.submit_review()
+    with allure.step("And: fills in the review form with valid data and a wrong CAPTCHA code"):
+        product_page.write_review(
+            "Test User", "This is a long enough review text for the validation.", 5, "xxxxx"
+        )
+    with allure.step("And: submits the review form"):
+        product_page.submit_review()
 
-    # Then: the review form shows the CAPTCHA error
-    product_page.expect_review_error(CAPTCHA_ERROR)
-    # And: the product still has no reviews
-    product_page.expect_no_reviews()
+    with allure.step("Then: the review form shows the CAPTCHA error"):
+        product_page.expect_review_error(CAPTCHA_ERROR)
+    with allure.step("And: the product still has no reviews"):
+        product_page.expect_no_reviews()
 
 # endregion
 # ==========================================================================================================

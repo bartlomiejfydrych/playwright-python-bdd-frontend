@@ -3,6 +3,7 @@ import uuid
 import warnings
 from collections.abc import Iterator
 
+import allure
 import pytest
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import Page
@@ -329,46 +330,46 @@ def test_add_edit_and_delete_a_non_default_address(
     marker = temporary_address_marker
     state = address_book_state
 
-    # When: the customer adds a valid non-default address
-    added = with_marker(marker, VALID_ADDRESS)
-    add_address(address_book_page, address_form_page, added)
+    with allure.step("When: the customer adds a valid non-default address"):
+        added = with_marker(marker, VALID_ADDRESS)
+        add_address(address_book_page, address_form_page, added)
 
-    # Then
-    address_book_page.expect_loaded()
-    address_book_page.expect_address_inserted_alert()
-    expect_original_addresses_unchanged(address_book_page, state)
-    address_book_page.expect_addresses_count(state.count_before + 1)
-    address_book_page.expect_address_listed(marker)
-    address_book_page.expect_address_contains(marker, expected_values(added))
+    with allure.step("Then: the address book shows the inserted alert and the original addresses are unchanged"):
+        address_book_page.expect_loaded()
+        address_book_page.expect_address_inserted_alert()
+        expect_original_addresses_unchanged(address_book_page, state)
+        address_book_page.expect_addresses_count(state.count_before + 1)
+        address_book_page.expect_address_listed(marker)
+        address_book_page.expect_address_contains(marker, expected_values(added))
 
-    # When: the customer edits the new address with different valid details
-    updated = with_marker(marker, UPDATED_ADDRESS, UPDATED_SUFFIX)
-    edit_address(address_book_page, address_form_page, marker, updated)
+    with allure.step("When: the customer edits the new address with different valid details"):
+        updated = with_marker(marker, UPDATED_ADDRESS, UPDATED_SUFFIX)
+        edit_address(address_book_page, address_form_page, marker, updated)
 
-    # Then
-    address_book_page.expect_loaded()
-    address_book_page.expect_address_updated_alert()
-    expect_original_addresses_unchanged(address_book_page, state)
-    address_book_page.expect_addresses_count(state.count_before + 1)
-    address_book_page.expect_address_listed(marker + UPDATED_SUFFIX)
-    address_book_page.expect_address_contains(marker, expected_values(updated))
-    # None of the old details may be left behind
-    address_book_page.expect_address_not_listed(VALID_ADDRESS["address_1"])
+    with allure.step("Then: the address book shows the updated alert and the original addresses are unchanged"):
+        address_book_page.expect_loaded()
+        address_book_page.expect_address_updated_alert()
+        expect_original_addresses_unchanged(address_book_page, state)
+        address_book_page.expect_addresses_count(state.count_before + 1)
+        address_book_page.expect_address_listed(marker + UPDATED_SUFFIX)
+        address_book_page.expect_address_contains(marker, expected_values(updated))
+        # None of the old details may be left behind
+        address_book_page.expect_address_not_listed(VALID_ADDRESS["address_1"])
 
-    # The store makes an edited address the default one (see the known_bug test), so the original
-    # default address has to be restored before the temporary address can be deleted
-    # When
-    restore_original_default(address_book_page, address_form_page, state)
-    # [CLEANUP] Remove the temporary address
-    address_book_page.click_delete_address_containing(marker)
+        # The store makes an edited address the default one (see the known_bug test), so the original
+        # default address has to be restored before the temporary address can be deleted
+    with allure.step("When: the original default address is restored and the temporary address is deleted"):
+        restore_original_default(address_book_page, address_form_page, state)
+        # [CLEANUP] Remove the temporary address
+        address_book_page.click_delete_address_containing(marker)
 
-    # Then
-    address_book_page.expect_loaded()
-    address_book_page.expect_address_deleted_alert()
-    expect_original_addresses_unchanged(address_book_page, state)
-    address_book_page.expect_addresses_count(state.count_before)
-    # The marker is a prefix of the name both before and after the edit
-    address_book_page.expect_address_not_listed(marker)
+    with allure.step("Then: the address book shows the deleted alert and the original addresses are unchanged"):
+        address_book_page.expect_loaded()
+        address_book_page.expect_address_deleted_alert()
+        expect_original_addresses_unchanged(address_book_page, state)
+        address_book_page.expect_addresses_count(state.count_before)
+        # The marker is a prefix of the name both before and after the edit
+        address_book_page.expect_address_not_listed(marker)
 
 
 @pytest.mark.address_book
@@ -378,23 +379,23 @@ def test_the_only_saved_address_remains_default_when_edited_to_no(
         address_book_page: AccountManageAddressBookPage,
         address_form_page: AccountManageAddressBookEditAddressPage,
 ) -> None:
-    # Given: the account has exactly one address
-    assert address_book_page.addresses_count() == 1, (
-        "This test requires an account with exactly one saved address (is there a leftover from another test?)."
-    )
+    with allure.step("Given: the account has exactly one address"):
+        assert address_book_page.addresses_count() == 1, (
+            "This test requires an account with exactly one saved address (is there a leftover from another test?)."
+        )
 
-    # When: the customer edits the only address and sets Default Address to "No"
-    address_book_page.click_edit_address(0)
-    address_form_page.expect_loaded_for_edit()
-    address_form_page.fill_form(default=False)
-    address_form_page.click_continue()
-    address_book_page.expect_loaded()
-    # And: opens the only address for editing again
-    address_book_page.click_edit_address(0)
-    address_form_page.expect_loaded()
+    with allure.step("When: the customer edits the only address and sets Default Address to \"No\""):
+        address_book_page.click_edit_address(0)
+        address_form_page.expect_loaded_for_edit()
+        address_form_page.fill_form(default=False)
+        address_form_page.click_continue()
+        address_book_page.expect_loaded()
+    with allure.step("And: opens the only address for editing again"):
+        address_book_page.click_edit_address(0)
+        address_form_page.expect_loaded()
 
-    # Then: Default Address is still set to "Yes"
-    address_form_page.expect_default_address(True)
+    with allure.step("Then: Default Address is still set to \"Yes\""):
+        address_form_page.expect_default_address(True)
 
 
 @pytest.mark.address_book
@@ -409,28 +410,28 @@ def test_a_default_address_cannot_be_deleted(
     marker = temporary_address_marker
     state = address_book_state
 
-    # When: the customer adds a valid default address
-    add_address(address_book_page, address_form_page, with_marker(marker, VALID_ADDRESS), default=True)
+    with allure.step("When: the customer adds a valid default address"):
+        add_address(address_book_page, address_form_page, with_marker(marker, VALID_ADDRESS), default=True)
 
-    # Then
-    address_book_page.expect_loaded()
-    address_book_page.expect_address_inserted_alert()
-    # And: the new address has no Delete button
-    address_book_page.expect_address_listed(marker)
-    address_book_page.expect_no_delete_button(marker)
-    # And: the original default address has a Delete button
-    address_book_page.expect_delete_button_visible(original_default_marker(state))
+    with allure.step("Then: the address book shows the inserted alert"):
+        address_book_page.expect_loaded()
+        address_book_page.expect_address_inserted_alert()
+    with allure.step("And: the new address has no Delete button"):
+        address_book_page.expect_address_listed(marker)
+        address_book_page.expect_no_delete_button(marker)
+    with allure.step("And: the original default address has a Delete button"):
+        address_book_page.expect_delete_button_visible(original_default_marker(state))
 
-    # [CLEANUP] Restore the original address as default and remove the temporary address
-    restore_original_default(address_book_page, address_form_page, state)
-    address_book_page.click_delete_address_containing(marker)
+        # [CLEANUP] Restore the original address as default and remove the temporary address
+        restore_original_default(address_book_page, address_form_page, state)
+        address_book_page.click_delete_address_containing(marker)
 
-    # Then
-    address_book_page.expect_loaded()
-    address_book_page.expect_address_deleted_alert()
-    address_book_page.expect_address_not_listed(marker)
-    expect_original_addresses_unchanged(address_book_page, state)
-    address_book_page.expect_addresses_count(state.count_before)
+    with allure.step("Then: the address book shows the deleted alert and the address is no longer listed"):
+        address_book_page.expect_loaded()
+        address_book_page.expect_address_deleted_alert()
+        address_book_page.expect_address_not_listed(marker)
+        expect_original_addresses_unchanged(address_book_page, state)
+        address_book_page.expect_addresses_count(state.count_before)
 
 
 # endregion
@@ -451,19 +452,19 @@ def test_editing_a_non_default_address_keeps_it_non_default(
 ) -> None:
     marker = temporary_address
 
-    # When: the customer edits only the first name of the temporary address
-    address_book_page.click_edit_address_containing(marker)
-    address_form_page.expect_loaded_for_edit()
-    address_form_page.fill_form(first_name=marker + "Edited", default=False)
-    address_form_page.click_continue()
+    with allure.step("When: the customer edits only the first name of the temporary address"):
+        address_book_page.click_edit_address_containing(marker)
+        address_form_page.expect_loaded_for_edit()
+        address_form_page.fill_form(first_name=marker + "Edited", default=False)
+        address_form_page.click_continue()
 
-    # Then
-    address_book_page.expect_loaded()
-    address_book_page.expect_address_updated_alert()
-    # And: the new address has a Delete button
-    address_book_page.expect_delete_button_visible(marker)
-    # And: the original default address has no Delete button
-    address_book_page.expect_no_delete_button(original_default_marker(address_book_state))
+    with allure.step("Then: the address book shows the updated alert"):
+        address_book_page.expect_loaded()
+        address_book_page.expect_address_updated_alert()
+    with allure.step("And: the new address has a Delete button"):
+        address_book_page.expect_delete_button_visible(marker)
+    with allure.step("And: the original default address has no Delete button"):
+        address_book_page.expect_no_delete_button(original_default_marker(address_book_state))
 
 
 @pytest.mark.address_book
@@ -479,20 +480,20 @@ def test_invalid_values_are_rejected_when_adding_an_address(
         field: str,
         value: str,
 ) -> None:
-    # When: all required fields are valid except one, and the form is submitted
-    fill_valid_form(address_form_page, with_marker(temporary_address_marker, VALID_ADDRESS), default=False)
-    set_field(address_form_page, field, value)
-    address_form_page.click_continue()
+    with allure.step("When: all required fields are valid except one, and the form is submitted"):
+        fill_valid_form(address_form_page, with_marker(temporary_address_marker, VALID_ADDRESS), default=False)
+        set_field(address_form_page, field, value)
+        address_form_page.click_continue()
 
-    # Then: the address form stays open with an error alert
-    address_form_page.expect_loaded()
-    address_form_page.expect_error_alert()
-    # And: it displays the validation error for the field
-    address_form_page.expect_field_validation_error(field)
-    # And: the address was not saved
-    address_book_page.open()
-    address_book_page.expect_loaded()
-    address_book_page.expect_addresses_count(address_book_state.count_before)
+    with allure.step("Then: the address form stays open with an error alert"):
+        address_form_page.expect_loaded()
+        address_form_page.expect_error_alert()
+    with allure.step("And: it displays the validation error for the field"):
+        address_form_page.expect_field_validation_error(field)
+    with allure.step("And: the address was not saved"):
+        address_book_page.open()
+        address_book_page.expect_loaded()
+        address_book_page.expect_addresses_count(address_book_state.count_before)
 
 
 @pytest.mark.address_book
@@ -509,23 +510,23 @@ def test_invalid_values_are_rejected_when_editing_an_address(
 ) -> None:
     marker = temporary_address
 
-    # When: the customer opens the temporary address, changes only one field and submits the form
-    address_book_page.click_edit_address_containing(marker)
-    address_form_page.expect_loaded_for_edit()
-    set_field(address_form_page, field, value)
-    address_form_page.click_continue()
+    with allure.step("When: the customer opens the temporary address, changes only one field and submits the form"):
+        address_book_page.click_edit_address_containing(marker)
+        address_form_page.expect_loaded_for_edit()
+        set_field(address_form_page, field, value)
+        address_form_page.click_continue()
 
-    # Then: the address form stays open with an error alert
-    address_form_page.expect_loaded()
-    address_form_page.expect_error_alert()
-    # And: it displays the validation error for the field
-    address_form_page.expect_field_validation_error(field)
-    # And: the temporary address keeps its original details
-    address_book_page.open()
-    address_book_page.expect_loaded()
-    address_book_page.expect_address_contains(marker, expected_values(with_marker(marker, VALID_ADDRESS)))
-    # And: the original addresses are unchanged
-    expect_original_addresses_unchanged(address_book_page, address_book_state)
+    with allure.step("Then: the address form stays open with an error alert"):
+        address_form_page.expect_loaded()
+        address_form_page.expect_error_alert()
+    with allure.step("And: it displays the validation error for the field"):
+        address_form_page.expect_field_validation_error(field)
+    with allure.step("And: the temporary address keeps its original details"):
+        address_book_page.open()
+        address_book_page.expect_loaded()
+        address_book_page.expect_address_contains(marker, expected_values(with_marker(marker, VALID_ADDRESS)))
+    with allure.step("And: the original addresses are unchanged"):
+        expect_original_addresses_unchanged(address_book_page, address_book_state)
 
 # endregion
 # ==========================================================================================================
