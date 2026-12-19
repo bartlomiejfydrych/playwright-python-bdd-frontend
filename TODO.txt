@@ -1,6 +1,5 @@
 Lista rzeczy do zrobienia:
 
-– Zrobić osobny katalog z testami Playwright bez otoczki BDD
 – Zaktualizować główne README projektu
 – Dodać już projekt na Linkedin i do CV
 – Zrobić notatki wyjaśniające kod projektu

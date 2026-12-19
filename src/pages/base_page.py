@@ -47,6 +47,7 @@ class BasePage:
     # Visual tests: elements covered with a mask on screenshots (selectors relative to the screenshotted element)
     WELCOME_NAME_MASK_SELECTOR = "#customer_menu_top a.menu_account .menu_text"  # first name from .env
     TESTIMONIALS_MASK_SELECTOR = "#testimonialsidebar"  # rotating carousel
+    GO_TOP_MASK_SELECTOR = "#gotop"  # floating "back to top" button, its opacity depends on the scroll state
 
     # endregion
     # ==========================================================================================================

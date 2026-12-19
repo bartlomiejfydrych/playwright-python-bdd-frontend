@@ -362,7 +362,11 @@ class RegisterPage(BasePage):
         # The region list is reloaded by AJAX right after the page load - wait for it, so the form is in its final state
         self.page.wait_for_load_state("networkidle")
         self.move_mouse_away()
-        assert_snapshot(self.form, name=self.snapshot_file_name(name))
+        assert_snapshot(
+            self.form,
+            name=self.snapshot_file_name(name),
+            mask_elements=[self.GO_TOP_MASK_SELECTOR],
+        )
 
     def expect_error_alert_matches_snapshot(self, assert_snapshot: AssertSnapshot, name: str) -> None:
         expect(self.error_alert.first).to_be_visible()
