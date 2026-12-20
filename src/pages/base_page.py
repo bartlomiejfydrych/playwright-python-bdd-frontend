@@ -220,15 +220,15 @@ class BasePage:
         self.account_link.click()
 
     def click_login_from_account_menu(self) -> None:
-        self.account_link.hover()
+        self.hover_account_menu()
         self.login_link.click()
 
     def click_logout_from_account_menu(self) -> None:
-        self.account_link.hover()
+        self.hover_account_menu()
         self.logout_link.click()
 
     def click_check_your_order(self) -> None:
-        self.account_link.hover()
+        self.hover_account_menu()
         self.check_order_link.click()
 
     def click_cart(self) -> None:
