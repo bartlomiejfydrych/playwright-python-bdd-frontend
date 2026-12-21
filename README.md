@@ -533,5 +533,36 @@ automatically in `allure-report`. Open it with:
 Traces, videos and screenshots of failed tests are attached to the report.
 A trace can also be opened with `playwright show-trace <file>`.
 
-## 🖼️Screenshots from project 🔴TODO
+## 🖼️Screenshots from project
 
+### BDD tests in console
+
+<div align="center">
+  <img src="images/bdd_console.png" alt="BDD tests in console">
+</div>
+
+### Allure – All functional tests and example details
+
+<div align="center">
+  <img src="images/bdd_functional.png" alt="All functional tests in Allure">
+</div>
+
+<div align="center">
+  <img src="images/bdd_functional_details.png" alt="Functional test details in Allure">
+</div>
+
+### Allure – Visual tests example details
+
+<div align="center">
+  <img src="images/bdd_visual_details.png" alt="Visual tests example details in Allure">
+</div>
+
+### Allure – Example of comparing screenshots and including a video in a report
+
+<div align="center">
+  <img src="images/bdd_screenshot_comparison.png" alt="Example of comparing screenshots in Allure">
+</div>
+
+<div align="center">
+  <img src="images/bdd_video.png" alt="Including a video in Allure">
+</div>

@@ -1,5 +1,4 @@
 Lista rzeczy do zrobienia:
 
-– Zaktualizować główne README projektu
+– Zrobić notatki wyjaśniające kod projektu i usunąć ten plik TODO.txt
 – Dodać już projekt na Linkedin i do CV
-– Zrobić notatki wyjaśniające kod projektu
